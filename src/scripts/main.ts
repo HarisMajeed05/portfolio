@@ -124,6 +124,7 @@ async function boot() {
   const l3 = await import("./loader3d").then((m) => m.createLoader3D($<HTMLCanvasElement>("#l-gl")!, hex(cs0.getPropertyValue("--text")), hex(cs0.getPropertyValue("--sig")))).catch(() => null);
   if (l3) addEventListener("pointermove", (e) => l3.setPointer((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)), { passive: true });
   if (l3) addEventListener("resize", l3.resize);
+  if (l3) addEventListener("pointerdown", l3.click);
   const pct = $("#l-pct")!;
   const bar = $("#loader .l-bar i")!;
   const lines = $$("#loader .l-log div");
