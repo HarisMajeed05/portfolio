@@ -1,0 +1,239 @@
+---
+import Base from "../layouts/Base.astro";
+import Sim from "../components/Sim.astro";
+import { ME, SITE, PROOF, EXPERIENCE, EDUCATION, SKILLS, PROJECTS, GROUPS, RESUMES, toolUses } from "../data";
+
+const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
+const year = new Date().getFullYear();
+const two = (n: number) => String(n).padStart(2, "0");
+
+const person = {
+  "@type": "Person",
+  "@id": `${SITE}/#person`,
+  name: ME.name,
+  jobTitle: ME.role,
+  url: `${SITE}/`,
+  image: `${SITE}/haris.jpg`,
+  email: `mailto:${ME.email}`,
+  address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" },
+  worksFor: { "@type": "Organization", name: "MLBench Pvt Ltd" },
+  alumniOf: { "@type": "CollegeOrUniversity", name: "Information Technology University, Lahore" },
+  sameAs: [ME.github, ME.linkedin],
+  knowsAbout: ["Computer vision", "Object detection", "Deepfake detection", "Vision-language models", "Retrieval-augmented generation", "Speech recognition", "Reinforcement learning"],
+};
+const jsonLd = [
+  { "@context": "https://schema.org", ...person },
+  { "@context": "https://schema.org", "@type": "WebSite", "@id": `${SITE}/#site`, url: `${SITE}/`, name: ME.name, inLanguage: "en", author: { "@id": `${SITE}/#person` } },
+  { "@context": "https://schema.org", "@type": "ProfilePage", url: `${SITE}/`, name: ME.title, mainEntity: { "@id": `${SITE}/#person` } },
+];
+
+const cases = [
+  { p: PROJECTS[0], tag: "MLBench client work / 2026" },
+  { p: PROJECTS[1], tag: "MLBench client work / 2026" },
+  { p: PROJECTS[2], tag: "Final year project / 2025 to 2026" },
+];
+---
+
+<Base title={ME.title} description={ME.description} jsonLd={jsonLd} home>
+  <div id="loader" slot="before" aria-hidden="true">
+    <canvas id="l-gl"></canvas>
+    <div class="l-top mono"><span>Haris Majeed Raja</span><span>Portfolio {year}</span></div>
+    <div class="l-log mono">
+      <div><b>01</b> Fonts</div>
+      <div><b>02</b> 3D portrait</div>
+      <div><b>03</b> Project simulations</div>
+      <div><b>04</b> Ready</div>
+    </div>
+    <div class="l-pct" id="l-pct">000</div>
+    <div class="l-bar"><i></i></div>
+  </div>
+
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <main id="main">
+    <section class="hero" id="top" data-sec="00">
+      <img class="hero__still" src={`${root}me.webp`} alt="Haris Majeed Raja" width="768" height="1024" fetchpriority="high" />
+      <div class="hero__main">
+        <p class="chip mono" data-r="up"><i></i>AI Engineer at MLBench, Lahore</p>
+        <h1 class="d1 hero__name" id="name"><span>Haris</span><span>Majeed</span><span>Raja</span></h1>
+        <p class="hero__lead" data-r="up">{ME.lead}</p>
+        <div class="hero__cta" data-r="up">
+          <a class="btn btn--sig" data-mag href="#work">See the work <svg><use href="#arr" /></svg></a>
+          <a class="btn" data-mag href="#contact">Get in touch <svg><use href="#arr" /></svg></a>
+        </div>
+        <dl class="facts" data-r="up">
+          <div><dt class="mono">Now</dt><dd>Vision pipelines at MLBench</dd></div>
+          <div><dt class="mono">Before</dt><dd>BS Computer Science, ITU</dd></div>
+          <div><dt class="mono">Open to</dt><dd>{ME.open}</dd></div>
+        </dl>
+      </div>
+      <div class="hero__view mono" aria-hidden="true">
+        <i></i><i></i><i></i><i></i>
+        <b class="tl">person</b>
+      </div>
+      <div class="track" id="track" aria-hidden="true"><b>face</b></div>
+    </section>
+
+    <section class="sec brief" id="brief" data-sec="01">
+      <p class="label" data-r="up">Brief</p>
+      <h2 class="d2" data-r="lines">I started with web apps and ended up in computer vision.</h2>
+      <div class="brief__body grid">
+        <div class="brief__text" data-r="up">
+          <p>I began with full-stack apps, then moved into machine learning through internships in front-end, ML and Salesforce. My final year project went deep on explainable deepfake detection under Dr. Waqas Sultani.</p>
+          <p>Today I am an AI Engineer at MLBench, turning detection research into pipelines clients can run. Every project below has a live simulation of how it behaves.</p>
+        </div>
+        <ul class="metrics">
+          {
+            PROOF.map((p, i) => (
+              <li class="metric" data-r="up">
+                {i === 0 && (
+                  <svg viewBox="0 0 140 44" aria-hidden="true"><rect x="2" y="4" width="36" height="36" rx="4" fill="none" stroke="currentColor" opacity=".35" /><rect x="52" y="4" width="36" height="36" rx="4" fill="none" stroke="currentColor" opacity=".35" /><rect x="102" y="4" width="36" height="36" rx="4" fill="currentColor" /><path d="M40 22H50M90 22H100" stroke="currentColor" /></svg>
+                )}
+                {i === 1 && (
+                  <svg viewBox="0 0 140 44" aria-hidden="true"><rect x="0" y="6" width="140" height="10" rx="3" fill="currentColor" opacity=".18" /><rect x="0" y="28" width="27" height="10" rx="3" fill="currentColor" /></svg>
+                )}
+                {i === 2 && (
+                  <svg viewBox="0 0 140 44" aria-hidden="true">{Array.from({ length: 36 }, (_, k) => <circle cx={6 + (k % 12) * 12} cy={8 + Math.floor(k / 12) * 14} r="3.2" fill="currentColor" opacity={k % 5 === 0 ? 1 : 0.22} />)}</svg>
+                )}
+                {i === 3 && (
+                  <svg viewBox="0 0 140 44" aria-hidden="true"><path d="M2 40 C20 38 30 10 60 6 S110 3 138 3" fill="none" stroke="currentColor" stroke-width="2" pathLength="1" stroke-dasharray="1" data-draw /><path d="M2 41H138" stroke="currentColor" opacity=".25" /></svg>
+                )}
+                <b>{p.head}</b>
+                <span class="mono">{p.fact}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec sec--alt" id="work" data-sec="02">
+      <div class="sec-head">
+        <p class="label" data-r="up">Work</p>
+        <h2 class="d2" data-r="lines">Selected work</h2>
+      </div>
+
+      {
+        cases.map((c, i) => (
+          <article class="case grid">
+            <div class="case__txt">
+              <p class="mono" data-r="up">{two(i + 1)} / {c.tag}</p>
+              <h3 data-r="lines">{c.p.title}</h3>
+              <p class="case__lead" data-r="up">{c.p.brief}</p>
+              <ul class="case__facts" data-r="up">{c.p.facts.slice(0, 3).map((f) => <li>{f}</li>)}</ul>
+              <ul class="tags" data-r="up">{c.p.stack.slice(0, 6).map((s) => <li>{s}</li>)}</ul>
+              <a class="link" href={`${root}work/${c.p.slug}/`}>Open the project <svg><use href="#arr" /></svg></a>
+            </div>
+            <div class="case__fig" data-r="up">
+              <Sim project={c.p} compact />
+            </div>
+          </article>
+        ))
+      }
+
+      <div class="index">
+        <div class="index__head">
+          <h3 class="d3" data-r="up">All projects</h3>
+          <div class="filters" role="group" aria-label="Filter projects" data-r="up">
+            {GROUPS.map((g, i) => <button type="button" data-filter={g.id} aria-pressed={i === 0 ? "true" : "false"}>{g.label}</button>)}
+          </div>
+        </div>
+        <div class="index__panel">
+          <ul id="index">
+            {
+              PROJECTS.map((p, i) => (
+                <li class="row" data-group={p.group}>
+                  <a href={`${root}work/${p.slug}/`}>
+                    <span class="row__n">{two(i + 1)}</span>
+                    <span class="row__t">{p.title}</span>
+                    <span class="row__k">{p.kind}</span>
+                    <span class="row__s">{p.stack.slice(0, 3).join(", ")}</span>
+                    <span class="row__w">{p.when.replace(" to ", " / ")}</span>
+                    <span class="row__a"><svg><use href="#arr" /></svg></span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="experience" data-sec="03">
+      <div class="sec-head">
+        <p class="label" data-r="up">Experience</p>
+        <h2 class="d2" data-r="lines">Where I have worked</h2>
+      </div>
+      <ol class="xp">
+        {
+          EXPERIENCE.map((e) => (
+            <li data-r="up">
+              <p class="when mono">{e.when}</p>
+              <div class="who">
+                <h3>{e.role}</h3>
+                <p class="org">{e.org}</p>
+                <ul>{e.points.map((t) => <li>{t}</li>)}</ul>
+              </div>
+            </li>
+          ))
+        }
+        <li data-r="up">
+          <p class="when mono">{EDUCATION.when}</p>
+          <div class="who">
+            <h3>{EDUCATION.degree}</h3>
+            <p class="org">{EDUCATION.school}</p>
+            <ul><li>{EDUCATION.detail}. Final year project on explainable deepfake detection with vision-language models.</li></ul>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="sec" id="stack" data-sec="04">
+      <div class="sec-head">
+        <p class="label" data-r="up">Toolbox</p>
+        <h2 class="d2" data-r="lines">What I build with</h2>
+      </div>
+      <div class="stack__grid">
+        {
+          SKILLS.map((g) => (
+            <div data-r="up">
+              <h3 class="mono">{g.group}</h3>
+              <ul>
+                {g.items.map((i) => (
+                  <li class="tool">
+                    {i}
+                    {toolUses(i) > 0 && <small>{toolUses(i)} {toolUses(i) === 1 ? "project" : "projects"}</small>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    <section class="sec contact" id="contact" data-sec="05">
+      <p class="label" data-r="up">Contact</p>
+      <h2 class="d2" data-r="lines">Want to work together? Write to me.</h2>
+      <div class="contact__row">
+        <a class="mail" data-mag href={`mailto:${ME.email}`} data-r="up">{ME.email}</a>
+        <div class="contact__links" data-r="up">
+          <a class="btn" data-mag href={ME.github} target="_blank" rel="noopener me">GitHub <svg><use href="#arr" /></svg></a>
+          <a class="btn" data-mag href={ME.linkedin} target="_blank" rel="noopener me">LinkedIn <svg><use href="#arr" /></svg></a>
+        </div>
+      </div>
+      <div class="contact__cv" data-r="up">
+        <span class="label">Résumé as</span>
+        {RESUMES.map((r) => <a class="link" href={`${root}resumes/${r.file}`} target="_blank" rel="noopener">{r.label} <svg><use href="#arr" /></svg></a>)}
+      </div>
+      <div class="foot mono">
+        <span>&copy; {year} {ME.name}. Lahore, Pakistan.</span>
+        <a class="link" href="#top">Back to top <svg style="transform:rotate(-45deg)"><use href="#arr" /></svg></a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import "../scripts/main.ts";
+  </script>
+</Base>

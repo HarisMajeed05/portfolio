@@ -1,0 +1,104 @@
+---
+import Base from "../../layouts/Base.astro";
+import Sim from "../../components/Sim.astro";
+import { ME, SITE, PROJECTS } from "../../data";
+
+export function getStaticPaths() {
+  return PROJECTS.map((project, i) => ({
+    params: { slug: project.slug },
+    props: { project, next: PROJECTS[(i + 1) % PROJECTS.length] },
+  }));
+}
+
+const { project: p, next } = Astro.props;
+const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
+const url = `${SITE}/work/${p.slug}/`;
+const title = `${p.title} | ${ME.name}`;
+const full = p.brief;
+const description = full.length <= 160 ? full : full.slice(0, 157).replace(/\s+\S*$/, "") + "...";
+
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: ME.name, item: `${SITE}/` },
+      { "@type": "ListItem", position: 2, name: "Work", item: `${SITE}/#work` },
+      { "@type": "ListItem", position: 3, name: p.title, item: url },
+    ],
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": p.repo ? "SoftwareSourceCode" : "CreativeWork",
+    name: p.title,
+    description: p.lead,
+    url,
+    author: { "@type": "Person", name: ME.name, url: `${SITE}/` },
+    keywords: p.stack.join(", "),
+    ...(p.repo ? { codeRepository: p.repo, programmingLanguage: p.stack[0] } : {}),
+  },
+];
+---
+
+<Base title={title} description={description} jsonLd={jsonLd}>
+  <main id="main" class="pj">
+    <div class="pj__top mono enter">
+      <a class="link" href={`${root}#work`}>All work</a>
+      <span>{p.kind} / {p.when}</span>
+    </div>
+    <h1 class="d1 enter">{p.title}</h1>
+    <p class="pj__lead enter">{p.lead}</p>
+
+    <div class="pj__sim enter">
+      <Sim project={p} />
+    </div>
+
+    <div class="pj__grid grid">
+      <aside class="pj__side">
+        <div>
+          <p class="label" style="margin-bottom:12px">At a glance</p>
+          <ul class="pj__facts">{p.facts.map((f) => <li>{f}</li>)}</ul>
+        </div>
+        <div>
+          <p class="label" style="margin-bottom:12px">Built with</p>
+          <ul class="tags">{p.stack.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        {p.note && <p class="label">{p.note}</p>}
+        {
+          p.repo && (
+            <a class="btn btn--sig" href={p.repo} target="_blank" rel="noopener me" style="justify-self:start">
+              View on GitHub <svg><use href="#arr" /></svg>
+            </a>
+          )
+        }
+      </aside>
+      <div class="pj__body">
+        <div>
+          <h2 class="label">What it is</h2>
+          <p class="pj__brief">{p.brief}</p>
+        </div>
+        <div>
+          <h2 class="label">How it behaves</h2>
+          <ol>{p.stages.map((s) => <li><b>{s.t}</b>{s.d}</li>)}</ol>
+        </div>
+        <div>
+          <h2 class="label">What I did</h2>
+          <ul>{p.points.map((t) => <li>{t}</li>)}</ul>
+        </div>
+      </div>
+    </div>
+
+    <section class="pj__next">
+      <p class="label">Next project</p>
+      <a class="big" href={`${root}work/${next.slug}/`}>{next.title}</a>
+      <div class="foot mono">
+        <span>&copy; {new Date().getFullYear()} {ME.name}. Lahore, Pakistan.</span>
+        <a class="link" href={`mailto:${ME.email}`}>{ME.email}</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import "../../scripts/main.ts";
+  </script>
+</Base>

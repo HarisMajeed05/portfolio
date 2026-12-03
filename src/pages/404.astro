@@ -1,0 +1,15 @@
+---
+import Base from "../layouts/Base.astro";
+import { ME } from "../data";
+
+const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
+---
+
+<Base title={`Page not found | ${ME.name}`} description="That page does not exist." noindex>
+  <main id="main" class="case-page" style="min-height:100svh">
+    <p class="label enter">404</p>
+    <h1 class="display enter">Nothing here.</h1>
+    <p class="case-page__lead enter">The page you wanted is not on this site.</p>
+    <p class="enter" style="margin-top:32px"><a class="btn btn--sig" href={root}>Back to the portfolio <i><svg><use href="#arr" /></svg></i></a></p>
+  </main>
+</Base>

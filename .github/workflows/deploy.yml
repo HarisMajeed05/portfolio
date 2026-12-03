@@ -25,14 +25,9 @@ jobs:
           node-version: 22
           cache: npm
 
-      - run: npm ci
+      # install scripts stay off, the site needs none of them
+      - run: npm ci --ignore-scripts
       - run: npm run build
-        # optional, set under Settings > Secrets and variables > Actions > Variables
-        env:
-          VITE_FORM_URL: ${{ vars.FORM_URL }}
-          VITE_GOATCOUNTER: ${{ vars.GOATCOUNTER }}
-          # lets the build read my GitHub numbers without hitting the rate limit
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

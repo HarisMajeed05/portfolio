@@ -1,0 +1,31 @@
+---
+// The markup for one simulation viewport. The scripts in src/sim fill it in once it scrolls into view.
+// The stage names and text are real HTML, so they are indexed even though the animation is canvas.
+import type { Project } from "../data";
+interface Props {
+  project: Project;
+  compact?: boolean;
+}
+const { project: p, compact = false } = Astro.props;
+const two = (n: number) => String(n + 1).padStart(2, "0");
+---
+
+<div class:list={["sim", { "sim--compact": compact }]} data-sim={p.scene} data-stages={p.stages.length} data-title={p.title}>
+  <div class="sim__main">
+    <div class="sim__view">
+      <canvas aria-hidden="true"></canvas>
+      <div class="sim__labels" aria-hidden="true"></div>
+      <div class="sim__tags" aria-hidden="true"><span>LIVE SIM</span><span>drag to orbit</span></div>
+      <div class="sim__act"></div>
+      <div class="sim__fallback">This simulation needs WebGL. The stages below describe what it shows.</div>
+    </div>
+    <div class="sim__stages" role="group" aria-label={`${p.title} stages`}>
+      {p.stages.map((s, i) => <button type="button" data-stage={i} data-desc={s.d} aria-pressed={i === 0 ? "true" : "false"}><small>{two(i)}</small>{s.t}</button>)}
+    </div>
+  </div>
+  <aside class="sim__side">
+    <div class="sim__read"><h4>Readout</h4></div>
+    <div class="sim__log" aria-hidden="true"></div>
+  </aside>
+  <p class="sim__desc" aria-live="polite" style="grid-column: 1 / -1"><b>{two(0)}</b><span>{p.stages[0].d}</span></p>
+</div>
