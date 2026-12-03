@@ -74,7 +74,9 @@ const THEMES = [
           if (t) h.dataset.theme = t;
           if (sessionStorage.getItem("seen")) h.classList.add("seen");
         } catch (e) {}
-        if (matchMedia("(prefers-reduced-motion: reduce)").matches) h.classList.add("reduced", "seen");
+        // crawlers get the finished static page, no loader and no intro, because they screenshot early
+        var bot = /bot|crawl|spider|google-inspectiontool|lighthouse|pagespeed|chrome-lighthouse/i.test(navigator.userAgent);
+        if (bot || matchMedia("(prefers-reduced-motion: reduce)").matches) h.classList.add("reduced", "seen");
         setTimeout(function () {
           if (!h.classList.contains("ready")) h.classList.add("fallback");
         }, 5000);

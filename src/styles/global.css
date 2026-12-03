@@ -229,6 +229,9 @@ em {
 .js [data-r] {
   opacity: 0;
 }
+.fallback #loader {
+  display: none !important;
+}
 .fallback [data-r],
 .reduced [data-r] {
   opacity: 1 !important;
