@@ -4,7 +4,7 @@ import "../styles/global.css";
 import font from "@fontsource-variable/zalando-sans/files/zalando-sans-latin-wdth-normal.woff2?url";
 import { ME, SITE, UPDATED } from "../data";
 interface Props { title: string; description: string; jsonLd?: object[]; home?: boolean; noindex?: boolean; image?: string; imageAlt?: string }
-const { title, description, jsonLd = [], home = false, noindex = false, image = "og.jpg", imageAlt = "Haris Majeed Raja in deep teal, with a colour face mesh inside a detection box" } = Astro.props;
+const { title, description, jsonLd = [], home = false, noindex = false, image = "og.jpg", imageAlt = "Haris Majeed Raja in deep teal, with the face in colour inside a detection box" } = Astro.props;
 const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/", canonical = new URL(Astro.url.pathname, Astro.site).href, og = `${SITE}/${image}`, to = (id: string) => (home ? `#${id}` : `${root}#${id}`);
 const NAV = [["Work", "work"], ["Everything else", "projects"], ["About", "about"], ["Contact", "contact"]];
 ---

@@ -28,7 +28,7 @@ export async function start({ at, stops, end, names, GAP, V }: Plan) {
     S.draw(A, B && b !== a ? B : null, k, t); const top = k > .5 && B ? B : A; seer.update(top, list[k > .5 ? b : a], dt, ready && (k < .06 || k > .96) && (top !== me || me.gone < .05), small ? 0 : innerWidth * .37);
   };
   // the box moves over the photo: face, body as distance, hands
-  function part(dt: number) { partT += dt; const o = [0, 2, 1]; me.part = o[Math.floor(partT / 3.6) % 3]; if (small && me.part === 1) me.part = 0; }
+  /* the box stays longest on my face */ function part(dt: number) { partT += dt; const o = [0, 0, 0, 2, 2, 1, 1]; me.part = o[Math.floor(partT / 1.8) % 7]; if (small && me.part === 1) me.part = 0; }
   requestAnimationFrame(frame); root.classList.add("film-on"); await Promise.race([more, new Promise((r) => setTimeout(r, 2500))]); await new Promise((r) => setTimeout(r, Math.max(0, 1100 - (performance.now() - t0)))); ready = true; load.classList.add("load--off"); root.classList.add("ready"); if (location.hash) { const h = document.getElementById(location.hash.slice(1)); if (h) glide(h, { now: true }); } lenis?.start();
   await more;
   // phones, and people who save data, get the other scenes when they start to use the page
