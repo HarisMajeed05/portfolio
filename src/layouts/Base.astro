@@ -46,7 +46,9 @@ const NAV = [["Work", "work"], ["Everything else", "projects"], ["About", "about
     {home && <><meta property="profile:first_name" content="Haris" /><meta property="profile:last_name" content="Majeed Raja" /></>}
     {jsonLd.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": jsonLd }).replace(/</g, "\\u003c")} />}
     <script is:inline>
-      (function () { var h = document.documentElement; h.classList.add("js"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) h.classList.add("calm"); try { if (sessionStorage.getItem("cover")) { sessionStorage.removeItem("cover"); h.classList.add("cover"); } } catch (e) {} })();
+      (function () { var h = document.documentElement; h.classList.add("js"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) h.classList.add("calm"); try { if (sessionStorage.getItem("cover")) { sessionStorage.removeItem("cover"); h.classList.add("cover"); }
+        /* after a refresh further down, or with a link to a section, the intro text would show for a moment in the wrong place */
+        if (h.classList.contains("home")) { var n = performance.getEntriesByType("navigation")[0]; if (location.hash.length > 1 || (n && n.type !== "navigate" && +sessionStorage.getItem("deep"))) h.classList.add("back"); addEventListener("pagehide", function () { try { sessionStorage.setItem("deep", scrollY > innerHeight * .4 ? "1" : "0"); } catch (e) {} }); } } catch (e) {} })();
     </script>
   </head>
   <body>
