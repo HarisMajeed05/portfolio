@@ -94,15 +94,15 @@ const make: Factory = (ctx) => {
       if (stage === 0) {
         const n = Math.min(SCRIPT.length, Math.floor(lt / 1.3));
         while (cmdIx < n) run(SCRIPT[cmdIx++]);
-        g.fillStyle = "#050707";
+        g.fillStyle = "#0d0718";
         c.rr(pad, pad, ctx.w - pad * 2, ctx.h - pad * 2, 10);
         g.fill();
-        g.strokeStyle = "rgba(230,233,231,0.14)";
+        g.strokeStyle = "rgba(255,247,239,0.14)";
         g.stroke();
-        c.text("DOS shell  v1.0", pad + 14, pad + 22, { mono: true, size: 10, color: "#7f8a86" });
-        out.forEach((l, i) => c.text(l, pad + 14, pad + 48 + i * 17, { mono: true, size: 12, color: l.includes(">") ? ctx.col.sigHex : "#e6e9e7" }));
+        c.text("DOS shell  v1.0", pad + 14, pad + 22, { mono: true, size: 10, color: "#d9cff0" });
+        out.forEach((l, i) => c.text(l, pad + 14, pad + 48 + i * 17, { mono: true, size: 12, color: l.includes(">") ? "#ffe6a3" : "#f3efe8" }));
         const typing = cmdIx < SCRIPT.length ? SCRIPT[cmdIx].slice(0, Math.ceil(clamp((lt - cmdIx * 1.3) / 0.9) * SCRIPT[cmdIx].length)) : "";
-        c.text(`${path}> ${typing}${Math.floor(t * 2) % 2 ? "_" : ""}`, pad + 14, pad + 48 + out.length * 17, { mono: true, size: 12, color: ctx.col.sigHex });
+        c.text(`${path}> ${typing}${Math.floor(t * 2) % 2 ? "_" : ""}`, pad + 14, pad + 48 + out.length * 17, { mono: true, size: 12, color: "#ffe6a3" });
         ctx.read("cw", "Directory", path);
         ctx.read("en", "Entries here", String(Object.keys(cwd).length));
       } else if (stage === 1) {
@@ -123,17 +123,17 @@ const make: Factory = (ctx) => {
         const cell = size / 8;
         for (let r = 0; r < 8; r++)
           for (let f = 0; f < 8; f++) {
-            g.fillStyle = (r + f) % 2 ? "rgba(95,240,200,0.12)" : "rgba(230,233,231,0.07)";
+            g.fillStyle = (r + f) % 2 ? "rgba(255,178,122,0.12)" : "rgba(255,247,239,0.07)";
             g.fillRect(bx + f * cell, by + r * cell, cell, cell);
             const p = board[r][f];
-            if (p !== ".") c.text(GLYPH[p], bx + f * cell + cell / 2, by + r * cell + cell * 0.76, { size: cell * 0.78, align: "center", color: p === p.toUpperCase() ? "#e6e9e7" : "#9aa5a1" });
+            if (p !== ".") c.text(GLYPH[p], bx + f * cell + cell / 2, by + r * cell + cell * 0.76, { size: cell * 0.78, align: "center", color: p === p.toUpperCase() ? "#f3efe8" : "#d0c5da" });
           }
-        g.strokeStyle = "rgba(230,233,231,0.2)";
+        g.strokeStyle = "rgba(255,247,239,0.2)";
         g.strokeRect(bx, by, size, size);
         if (moveIx === MOVES.length) {
           const [kx, ky] = sq("e8");
           c.bracket(bx + kx * cell, by + ky * cell, cell, cell, ctx.col.warnHex, 8, 2);
-          c.tag("CHECKMATE", bx + 6, by + 22, ctx.col.warnHex, "#1a0600");
+          c.tag("CHECKMATE", bx + 6, by + 22, ctx.col.warnHex, "#13082a");
         }
         ctx.read("mv", "Moves played", String(moveIx));
         ctx.read("st", "State", moveIx === MOVES.length ? "checkmate" : "playing", undefined, moveIx === MOVES.length);
@@ -143,24 +143,24 @@ const make: Factory = (ctx) => {
         const vals = sheetVals();
         const cw = Math.min(120, (ctx.w - pad * 2 - 40) / 3), ch = 34;
         const gx = pad + 40, gy = pad + 40;
-        ["A", "B", "C"].forEach((h, i) => c.text(h, gx + i * cw + cw / 2, gy - 8, { mono: true, size: 11, color: "#7f8a86", align: "center" }));
+        ["A", "B", "C"].forEach((h, i) => c.text(h, gx + i * cw + cw / 2, gy - 8, { mono: true, size: 11, color: "#b9a9c9", align: "center" }));
         for (let r = 0; r < 4; r++) {
-          c.text(String(r + 1), gx - 16, gy + r * ch + 22, { mono: true, size: 11, color: "#7f8a86", align: "center" });
+          c.text(String(r + 1), gx - 16, gy + r * ch + 22, { mono: true, size: 11, color: "#b9a9c9", align: "center" });
           for (let col = 0; col < 3; col++) {
             const x = gx + col * cw, y = gy + r * ch;
             const hot = col === 0 && r === 1;
-            g.fillStyle = hot ? "rgba(95,240,200,0.16)" : "rgba(255,255,255,0.03)";
+            g.fillStyle = hot ? "rgba(255,178,122,0.16)" : "rgba(28,17,48,0.8)";
             g.fillRect(x, y, cw - 2, ch - 2);
-            g.strokeStyle = hot ? ctx.col.sigHex : "rgba(230,233,231,0.12)";
+            g.strokeStyle = hot ? ctx.col.sigHex : "rgba(255,247,239,0.12)";
             g.strokeRect(x + 0.5, y + 0.5, cw - 3, ch - 3);
             if (col === 0) c.text(String(vals[r]), x + cw - 12, y + 22, { mono: true, size: 13, align: "right" });
             else if (r === 0) {
               const f = formulas[col === 1 ? 0 : 1];
               const v = f[1](vals);
               c.text(String(Number.isInteger(v) ? v : v.toFixed(2)), x + cw - 12, y + 22, { mono: true, size: 13, align: "right", color: ctx.col.sigHex });
-            } else if (r === 1 && col === 1) c.text(formulas[0][0], x + 10, y + 22, { mono: true, size: 10, color: "#7f8a86" });
-            else if (r === 1 && col === 2) c.text(formulas[1][0], x + 10, y + 22, { mono: true, size: 10, color: "#7f8a86" });
-            else if (r === 2 && col === 1) c.text(formulas[2][0], x + 10, y + 22, { mono: true, size: 10, color: "#7f8a86" });
+            } else if (r === 1 && col === 1) c.text(formulas[0][0], x + 10, y + 22, { mono: true, size: 10, color: "#b9a9c9" });
+            else if (r === 1 && col === 2) c.text(formulas[1][0], x + 10, y + 22, { mono: true, size: 10, color: "#b9a9c9" });
+            else if (r === 2 && col === 1) c.text(formulas[2][0], x + 10, y + 22, { mono: true, size: 10, color: "#b9a9c9" });
             else if (r === 3 && col === 1) c.text(String(formulas[2][1](vals)), x + cw - 12, y + 22, { mono: true, size: 13, align: "right", color: ctx.col.sigHex });
           }
         }
@@ -172,7 +172,7 @@ const make: Factory = (ctx) => {
         g.bezierCurveTo(gx + cw + 30, gy + ch * 1.5, gx + cw + 30, gy + ch * 0.5, gx + cw * 1 + 6, gy + ch * 0.5);
         g.stroke();
         g.setLineDash([]);
-        c.text("A2 changes, every formula that reads A1:A4 recalculates", gx, gy + ch * 4 + 24, { mono: true, size: 10.5, color: "#7f8a86" });
+        c.text("A2 changes, every formula that reads A1:A4 recalculates", gx, gy + ch * 4 + 24, { mono: true, size: 10.5, color: "#b9a9c9" });
         ctx.read("a2", "A2", String(a2));
         ctx.read("sum", "SUM(A1:A4)", String(vals.reduce((a, b) => a + b, 0)));
         ctx.read("avg", "AVG(A1:A4)", (vals.reduce((a, b) => a + b, 0) / 4).toFixed(2));

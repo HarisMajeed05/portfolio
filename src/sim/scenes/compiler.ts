@@ -1,6 +1,6 @@
 // C++ compiler: this one is real. A small lexer, recursive-descent parser, checker, three-address code and x86 generator
 // run on the sample you pick, in the browser, and the output you see is what they produce.
-import { create2d, clamp, ease, MONO } from "../c2d";
+import { create2d, clamp, ease, CODE as MONO } from "../c2d";
 import type { Factory } from "../mount";
 
 const SAMPLES = ["int a = 2 + 3 * 4;\nint b = a - 5;\nreturn b * 2;", "int x = (7 + 1) / 2;\nreturn x + x;", "int n = 10;\nint m = n * n - 4;\nreturn m;"];
@@ -182,12 +182,12 @@ const make: Factory = (ctx) => {
       const srcH = wide ? ctx.h - pad * 2 : 82;
 
       // the source, with the part the current stage is working on highlighted
-      g.fillStyle = "rgba(255,255,255,0.03)";
+      g.fillStyle = "rgba(28,17,48,0.8)";
       c.rr(pad, pad, srcW, srcH, 10);
       g.fill();
-      g.strokeStyle = "rgba(230,233,231,0.14)";
+      g.strokeStyle = "rgba(255,247,239,0.14)";
       g.stroke();
-      c.text("main.cpp", pad + 14, pad + 20, { mono: true, size: 10, color: "#7f8a86" });
+      c.text("main.cpp", pad + 14, pad + 20, { mono: true, size: 10, color: "#b9a9c9" });
       const lines = SAMPLES[si].split("\n");
       const lh = wide ? 22 : 17;
       const active = stage === 0 ? Math.min(toks.length, Math.floor(lt / 0.18)) : toks.length;
@@ -199,7 +199,7 @@ const make: Factory = (ctx) => {
         const tk = toks[active - 1];
         g.font = `500 ${wide ? 13 : 11.5}px ${MONO}`;
         const cw = g.measureText("m").width;
-        g.fillStyle = "rgba(95,240,200,0.0)";
+        g.fillStyle = "rgba(255,178,122,0.0)";
         g.strokeStyle = ctx.col.sigHex;
         g.lineWidth = 1.5;
         g.strokeRect(pad + 34 + tk.col * cw - 2, pad + 46 + tk.line * lh - 14, tk.v.length * cw + 4, 19);
@@ -212,7 +212,7 @@ const make: Factory = (ctx) => {
       const ah = ctx.h - ay - pad;
       if (stage === 0) {
         let x = ax, y = ay + 16;
-        c.text("tokens", ax, ay + 4, { mono: true, size: 10, color: "#7f8a86" });
+        c.text("tokens", ax, ay + 4, { mono: true, size: 10, color: "#b9a9c9" });
         toks.slice(0, active).forEach((tk, i) => {
           g.font = `500 11px ${MONO}`;
           const w = g.measureText(tk.v).width + 28;
@@ -222,14 +222,14 @@ const make: Factory = (ctx) => {
           }
           const k = clamp((lt - i * 0.18) / 0.25);
           g.globalAlpha = ease(k);
-          g.fillStyle = tk.k === "KW" ? "rgba(95,240,200,0.14)" : "rgba(255,255,255,0.05)";
+          g.fillStyle = tk.k === "KW" ? "rgba(255,178,122,0.14)" : "rgba(28,17,48,0.8)";
           c.rr(x, y, w, 26, 6);
           g.fill();
-          g.strokeStyle = tk.k === "KW" ? ctx.col.sigHex : "rgba(230,233,231,0.2)";
+          g.strokeStyle = tk.k === "KW" ? ctx.col.sigHex : "rgba(255,247,239,0.2)";
           g.lineWidth = 1;
           g.stroke();
           c.text(tk.v, x + 8, y + 17, { mono: true, size: 11 });
-          c.text(tk.k, x + w - 6, y + 9, { mono: true, size: 7.5, color: "#7f8a86", align: "right" });
+          c.text(tk.k, x + w - 6, y + 9, { mono: true, size: 7.5, color: "#b9a9c9", align: "right" });
           g.globalAlpha = 1;
           x += w + 6;
         });
@@ -244,7 +244,7 @@ const make: Factory = (ctx) => {
         const pos = (n: Node) => [ax + 20 + (n.x! + 0.5) * sx, ay + 20 + n.y! * sy];
         const order = new Map(all.map((n, i) => [n, i]));
         const shown = (n: Node) => lt * 6 > order.get(n)!;
-        g.strokeStyle = "rgba(230,233,231,0.25)";
+        g.strokeStyle = "rgba(255,247,239,0.25)";
         g.lineWidth = 1;
         for (const n of all) for (const k of n.kids) if (shown(k)) {
           const [x1, y1] = pos(n), [x2, y2] = pos(k);
@@ -258,24 +258,24 @@ const make: Factory = (ctx) => {
           const [x, y] = pos(n);
           g.font = `500 10.5px ${MONO}`;
           const w = Math.max(24, g.measureText(n.label).width + 14);
-          g.fillStyle = "#0b0e0f";
+          g.fillStyle = "#13082a";
           c.rr(x - w / 2, y - 11, w, 22, 6);
           g.fill();
-          g.strokeStyle = n.kids.length ? ctx.col.sigHex : "rgba(230,233,231,0.3)";
+          g.strokeStyle = n.kids.length ? ctx.col.sigHex : "rgba(255,247,239,0.3)";
           g.stroke();
           c.text(n.label, x, y + 4, { mono: true, size: 10.5, align: "center" });
         }
       } else if (stage === 2) {
-        c.text("symbol table", ax, ay + 4, { mono: true, size: 10, color: "#7f8a86" });
+        c.text("symbol table", ax, ay + 4, { mono: true, size: 10, color: "#b9a9c9" });
         syms.forEach(([n, line], i) => {
           const k = clamp((lt - i * 0.6) / 0.4);
           g.globalAlpha = ease(k);
-          g.fillStyle = "rgba(255,255,255,0.04)";
+          g.fillStyle = "rgba(28,17,48,0.8)";
           c.rr(ax, ay + 20 + i * 38, Math.min(aw, 340), 30, 6);
           g.fill();
           c.text(n, ax + 12, ay + 40 + i * 38, { mono: true, size: 12 });
-          c.text("int", ax + 90, ay + 40 + i * 38, { mono: true, size: 12, color: "#7f8a86" });
-          c.text(`line ${line}`, ax + 150, ay + 40 + i * 38, { mono: true, size: 12, color: "#7f8a86" });
+          c.text("int", ax + 90, ay + 40 + i * 38, { mono: true, size: 12, color: "#b9a9c9" });
+          c.text(`line ${line}`, ax + 150, ay + 40 + i * 38, { mono: true, size: 12, color: "#b9a9c9" });
           c.text("declared", ax + Math.min(aw, 340) - 12, ay + 40 + i * 38, { mono: true, size: 11, color: ctx.col.sigHex, align: "right" });
           g.globalAlpha = 1;
         });
@@ -285,7 +285,7 @@ const make: Factory = (ctx) => {
         g.globalAlpha = 1;
       } else {
         const rows = stage === 3 ? code : ass;
-        c.text(stage === 3 ? "three-address code" : "x86", ax, ay + 4, { mono: true, size: 10, color: "#7f8a86" });
+        c.text(stage === 3 ? "three-address code" : "x86", ax, ay + 4, { mono: true, size: 10, color: "#b9a9c9" });
         const rh = Math.min(22, (ah - 24) / Math.max(rows.length, 1));
         const cols = rows.length * rh > ah - 24 && aw > 420 ? 2 : 1;
         const per = Math.ceil(rows.length / cols);
@@ -295,7 +295,7 @@ const make: Factory = (ctx) => {
           const cx = ax + Math.floor(i / per) * (aw / cols);
           g.globalAlpha = ease(k);
           const isLabel = /^(push|mov ebp|sub esp|leave|ret)/.test(r);
-          c.text(r, cx, ay + 28 + (i % per) * rh, { mono: true, size: 12, color: isLabel ? "#7f8a86" : "#e6e9e7" });
+          c.text(r, cx, ay + 28 + (i % per) * rh, { mono: true, size: 12, color: isLabel ? "#b9a9c9" : "#f3efe8" });
           g.globalAlpha = 1;
         });
       }

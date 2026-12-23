@@ -38,9 +38,9 @@ const make: Factory = (ctx) => {
       const k = clamp(v) ;
       const s = ROWS - 1 - y;
       const [r, gg, b] = ctx.col.sig;
-      col.data[s * 4] = Math.round((8 + k * (r * 255 - 8)) * (0.4 + k * 0.6) + k * k * 90);
-      col.data[s * 4 + 1] = Math.round((12 + k * (gg * 255 - 12)) * (0.4 + k * 0.6) + k * k * 90);
-      col.data[s * 4 + 2] = Math.round((14 + k * (b * 255 - 14)) * (0.4 + k * 0.6) + k * k * 90);
+      col.data[s * 4] = Math.round(16 + k * 239);
+      col.data[s * 4 + 1] = Math.round(18 + k * 192);
+      col.data[s * 4 + 2] = Math.round(90 - k * 27);
       col.data[s * 4 + 3] = 255;
     }
   };
@@ -72,7 +72,7 @@ const make: Factory = (ctx) => {
       const wy = pad + 22;
       const wh = Math.max(60, ctx.h * 0.17);
 
-      c.text("waveform", pad, wy - 8, { mono: true, size: 10, color: "#7f8a86" });
+      c.text("waveform", pad, wy - 8, { mono: true, size: 10, color: "#b9a9c9" });
       g.strokeStyle = ctx.col.sigHex;
       g.lineWidth = 1.3;
       g.beginPath();
@@ -87,10 +87,10 @@ const make: Factory = (ctx) => {
 
       const sy = wy + wh + 30;
       const sh = Math.max(70, ctx.h * 0.24);
-      c.text("log-mel spectrogram, 56 bands", pad, sy - 8, { mono: true, size: 10, color: "#7f8a86" });
+      c.text("log-mel spectrogram, 56 bands", pad, sy - 8, { mono: true, size: 10, color: "#b9a9c9" });
       g.imageSmoothingEnabled = true;
       g.drawImage(spec, pad, sy, W, sh);
-      g.strokeStyle = "rgba(230,233,231,0.14)";
+      g.strokeStyle = "rgba(255,247,239,0.14)";
       g.strokeRect(pad + 0.5, sy + 0.5, W - 1, sh - 1);
 
       // the decode area
@@ -98,7 +98,7 @@ const make: Factory = (ctx) => {
       const rowH = Math.min(90, (ctx.h - dy - 14) / (stage === 3 ? 2 : 1));
       const dw = W / 4;
       const show = (y: number, label: string, words: string[], fix: number, reveal: number) => {
-        c.text(label, pad, y - 12, { mono: true, size: 10, color: "#7f8a86" });
+        c.text(label, pad, y - 12, { mono: true, size: 10, color: "#b9a9c9" });
         words.forEach((w, i) => {
           const a = clamp(reveal - i * 0.55);
           if (a <= 0) return;
@@ -106,33 +106,33 @@ const make: Factory = (ctx) => {
           const cx = pad + dw * (3.5 - i);
           g.globalAlpha = ease(a);
           if (wrong && fix < 1) {
-            g.fillStyle = "rgba(255,107,74,0.12)";
+            g.fillStyle = "rgba(255,106,85,0.12)";
             c.rr(cx - dw * 0.42, y - 2, dw * 0.84, rowH * 0.5, 6);
             g.fill();
           }
-          word(fix >= 1 && wrong ? REF[i] : w, cx, y + rowH * 0.3, wrong && fix < 1 ? ctx.col.warnHex : "#e6e9e7");
-          c.text(GLOSS[i], cx, y + rowH * 0.3 + 18, { mono: true, size: 9.5, color: "#7f8a86", align: "center" });
+          word(fix >= 1 && wrong ? REF[i] : w, cx, y + rowH * 0.3, wrong && fix < 1 ? ctx.col.warnHex : "#f3efe8");
+          c.text(GLOSS[i], cx, y + rowH * 0.3 + 18, { mono: true, size: 9.5, color: "#b9a9c9", align: "center" });
           g.globalAlpha = 1;
         });
       };
 
       let wer = "";
       if (stage === 0) {
-        c.text("the audio is read as an image, one column every 25 ms", pad, dy + 6, { mono: true, size: 11, color: "#7f8a86" });
+        c.text("the audio is read as an image, one column every 25 ms", pad, dy + 6, { mono: true, size: 11, color: "#b9a9c9" });
       } else if (stage === 1) {
         show(dy, "whisper-small, stock", STOCK, 0, lt / 0.9);
         wer = lt > 3.2 ? "0.50" : "...";
       } else if (stage === 2) {
         train = clamp(lt / 6);
-        c.text("fine-tuning", pad, dy - 12, { mono: true, size: 10, color: "#7f8a86" });
-        g.fillStyle = "rgba(230,233,231,0.1)";
+        c.text("fine-tuning", pad, dy - 12, { mono: true, size: 10, color: "#b9a9c9" });
+        g.fillStyle = "rgba(255,247,239,0.1)";
         c.rr(pad, dy, W, 8, 4);
         g.fill();
         g.fillStyle = ctx.col.sigHex;
         c.rr(pad, dy, W * train, 8, 4);
         g.fill();
         // loss curve
-        g.strokeStyle = "#e6e9e7";
+        g.strokeStyle = "#f3efe8";
         g.lineWidth = 1.4;
         g.beginPath();
         for (let i = 0; i <= 120 * train; i++) {
@@ -141,7 +141,7 @@ const make: Factory = (ctx) => {
           i ? g.lineTo(x, y) : g.moveTo(x, y);
         }
         g.stroke();
-        c.text("training loss on Common Voice (Pashto)", pad, dy + 76, { mono: true, size: 10, color: "#7f8a86" });
+        c.text("training loss on Common Voice (Pashto)", pad, dy + 76, { mono: true, size: 10, color: "#b9a9c9" });
         wer = train > 0.98 ? "done" : "...";
       } else {
         show(dy, "whisper-small, stock", STOCK, 0, 3);

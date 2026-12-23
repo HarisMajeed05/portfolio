@@ -1,104 +1,54 @@
 ---
-import Base from "../../layouts/Base.astro";
-import Sim from "../../components/Sim.astro";
-import { ME, SITE, PROJECTS } from "../../data";
-
-export function getStaticPaths() {
-  return PROJECTS.map((project, i) => ({
-    params: { slug: project.slug },
-    props: { project, next: PROJECTS[(i + 1) % PROJECTS.length] },
-  }));
-}
-
-const { project: p, next } = Astro.props;
-const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
-const url = `${SITE}/work/${p.slug}/`;
-const title = `${p.title} | ${ME.name}`;
-const full = p.brief;
-const description = full.length <= 160 ? full : full.slice(0, 157).replace(/\s+\S*$/, "") + "...";
-
+import Base from "../../layouts/Base.astro"; import BoxLab from "../../components/BoxLab.astro";
+import { ME, SITE, UPDATED, PROJECTS, type Project } from "../../data"; import { SEO, ALT } from "../../seo"; import { WORK } from "../../work";
+export function getStaticPaths() { return PROJECTS.map((p) => ({ params: { slug: p.slug }, props: { p } })); }
+const { p } = Astro.props as { p: Project }; const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/", w = WORK.find((x) => x.slug === p.slug), scene = w?.scene ?? p.gl, lab = p.lab === "hand";
+const order = [...WORK.map((x) => PROJECTS.find((q) => q.slug === x.slug)!), ...PROJECTS.filter((q) => !WORK.some((x) => x.slug === q.slug))], next = order[(order.indexOf(p) + 1) % order.length];
+const url = `${SITE}/work/${p.slug}/`, [seoTitle, desc] = SEO[p.slug], image = `og/${p.slug}.jpg`, me = { "@type": "Person", "@id": `${SITE}/#me`, name: ME.name, url: `${SITE}/` };
 const jsonLd = [
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: ME.name, item: `${SITE}/` },
-      { "@type": "ListItem", position: 2, name: "Work", item: `${SITE}/#work` },
-      { "@type": "ListItem", position: 3, name: p.title, item: url },
-    ],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": p.repo ? "SoftwareSourceCode" : "CreativeWork",
-    name: p.title,
-    description: p.lead,
-    url,
-    author: { "@type": "Person", name: ME.name, url: `${SITE}/` },
-    keywords: p.stack.join(", "),
-    ...(p.repo ? { codeRepository: p.repo, programmingLanguage: p.stack[0] } : {}),
-  },
+  { "@type": p.repo ? "SoftwareSourceCode" : "CreativeWork", "@id": `${url}#work`, name: p.title, headline: seoTitle, description: p.brief, url, image: `${SITE}/${image}`, inLanguage: "en", dateModified: UPDATED, author: me, creator: { "@id": me["@id"] }, isPartOf: { "@type": "WebSite", "@id": `${SITE}/#site`, name: ME.name, url: `${SITE}/` }, mainEntityOfPage: url, keywords: p.stack.join(", "), ...(p.repo ? { codeRepository: p.repo } : {}) },
+  { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: ME.name, item: `${SITE}/` }, { "@type": "ListItem", position: 2, name: p.title, item: url }] },
 ];
 ---
 
-<Base title={title} description={description} jsonLd={jsonLd}>
-  <main id="main" class="pj">
-    <div class="pj__top mono enter">
-      <a class="link" href={`${root}#work`}>All work</a>
-      <span>{p.kind} / {p.when}</span>
-    </div>
-    <h1 class="d1 enter">{p.title}</h1>
-    <p class="pj__lead enter">{p.lead}</p>
-
-    <div class="pj__sim enter">
-      <Sim project={p} />
-    </div>
-
-    <div class="pj__grid grid">
-      <aside class="pj__side">
-        <div>
-          <p class="label" style="margin-bottom:12px">At a glance</p>
-          <ul class="pj__facts">{p.facts.map((f) => <li>{f}</li>)}</ul>
-        </div>
-        <div>
-          <p class="label" style="margin-bottom:12px">Built with</p>
-          <ul class="tags">{p.stack.map((s) => <li>{s}</li>)}</ul>
-        </div>
-        {p.note && <p class="label">{p.note}</p>}
-        {
-          p.repo && (
-            <a class="btn btn--sig" href={p.repo} target="_blank" rel="noopener me" style="justify-self:start">
-              View on GitHub <svg><use href="#arr" /></svg>
-            </a>
-          )
-        }
-      </aside>
-      <div class="pj__body">
-        <div>
-          <h2 class="label">What it is</h2>
-          <p class="pj__brief">{p.brief}</p>
-        </div>
-        <div>
-          <h2 class="label">How it behaves</h2>
-          <ol>{p.stages.map((s) => <li><b>{s.t}</b>{s.d}</li>)}</ol>
-        </div>
-        <div>
-          <h2 class="label">What I did</h2>
-          <ul>{p.points.map((t) => <li>{t}</li>)}</ul>
-        </div>
+<Base title={`${seoTitle} | ${ME.name}`} description={desc} jsonLd={jsonLd} image={image} imageAlt={`${p.title}, a project by ${ME.name}`}>
+  {scene && <canvas id="film" aria-hidden="true" data-scene={scene} data-lab={lab ? "1" : undefined}></canvas>}
+  {scene && <div class="marks" aria-hidden="true"></div>}
+  <main id="main" class:list={["case", { "case--sim": !scene, "case--lab": lab }]}>
+    <section class="case__hero">
+      {w && <img class="stop__still" src={`${root}shots/${w.scene}.webp`} width="1280" height="720" alt={ALT[w.scene]} loading="lazy" />}
+      {lab && <div class="case__pad" data-pad tabindex="0" role="application" aria-label="A table you can touch. Move with the pointer or the arrow keys."></div>}
+      <div class="case__txt">
+        <a class="link back" href={w ? `${root}#${p.slug}` : `${root}#projects`}>{w ? "Back to the work" : "Back to everything else"}</a>
+        <h1 data-title>{p.title}</h1>
+        <p class="case__lead" data-in>{p.lead}</p>
+        <p class="case__meta" data-in>{p.kind}, {p.when}{p.note && <><br />{p.note}</>}{!scene && <><br />The panel is a simulation of how it works</>}</p>
+        {(p.repo || (w && !lab)) && <p class="go" data-in>{p.repo && <a class="btn btn--full" href={p.repo}>Read the code</a>}{w && !lab && <button class="btn btn--view" type="button" data-full aria-pressed="false">Model view</button>}</p>}
       </div>
-    </div>
-
-    <section class="pj__next">
-      <p class="label">Next project</p>
-      <a class="big" href={`${root}work/${next.slug}/`}>{next.title}</a>
-      <div class="foot mono">
-        <span>&copy; {new Date().getFullYear()} {ME.name}. Lahore, Pakistan.</span>
-        <a class="link" href={`mailto:${ME.email}`}>{ME.email}</a>
-      </div>
+      {lab && (
+        <div class="lab" data-in>
+          <p class="lab__n"><b data-index>0</b><span data-state>Clean</span></p><p class="lab__say" data-say aria-live="polite">Rest your pointer on the table. That is a touch.</p>
+          <div class="lab__alert" data-alert hidden><p data-alert-t>Alert open: the table needs cleaning</p><button type="button" class="link" data-ack>Acknowledge</button></div>
+          <div class="lab__bar"><button type="button" class="btn" data-tool="hand" aria-pressed="true">Hand</button><button type="button" class="btn" data-tool="cloth" aria-pressed="false">Cloth</button><button type="button" class="btn" data-auto>Play it for me</button><button type="button" class="btn" data-cam>Use my real hand</button></div>
+          <video data-video playsinline muted hidden></video>
+        </div>
+      )}
+      {!scene && (
+        <div class="sim fr" data-sim={p.scene}><div class="sim__view"><canvas aria-hidden="true"></canvas><div class="sim__labels" aria-hidden="true"></div></div>
+          <div class="sim__foot"><p class="sim__desc" aria-live="polite">{p.stages[0].d}</p><div class="sim__read" aria-hidden="true"></div><div class="sim__act"></div><div class="sim__stages" role="group" aria-label="Steps">{p.stages.map((s, i) => <button type="button" data-stage={i} data-desc={s.d} aria-pressed={i === 0 ? "true" : "false"}>{s.t}</button>)}</div></div></div>
+      )}
     </section>
+    <div class="paper" data-edge>
+      <section class="wrap brief"><p class="big" data-ink>{p.brief}</p><ul data-rise="kids">{p.facts.map((f) => <li>{f}</li>)}</ul></section>
+      {p.proof && <section class="wrap part"><h2 data-head>What I measured</h2><dl class="proof" data-rise="kids">{p.proof.map((x) => <div><dt>{x.k}</dt><dd><b data-count>{x.v}</b><span>{x.how}</span></dd></div>)}</dl></section>}
+      {p.lab === "box" && <BoxLab />}
+      <section class="wrap part"><h2 data-head>How it works</h2><ol class="steps" data-rise="kids">{p.stages.map((s) => <li><h3>{s.t}</h3><p>{s.d}</p></li>)}</ol></section>
+      <section class="wrap part"><h2 data-head>What I did</h2><ul class="did" data-rise="kids">{p.points.map((x) => <li>{x}</li>)}</ul></section>
+      {p.dropped && <section class="wrap part"><h2 data-head>What I tried and dropped</h2><dl class="dropped" data-rise="kids">{p.dropped.map((x) => <div><dt>{x.t}</dt><dd>{x.d}</dd></div>)}</dl></section>}
+      {p.limits && <section class="wrap part"><h2 data-head>Where it stops</h2><ul class="did" data-rise="kids">{p.limits.map((x) => <li>{x}</li>)}</ul></section>}
+      <section class="wrap part"><h2 data-head>Built with</h2><p class="stack" data-rise>{p.stack.map((x) => <span>{x}</span>)}</p></section>
+    </div>
+    <a class="next" href={`${root}work/${next.slug}/`}><span>Next project</span><b>{next.title}</b><span>{next.lead}</span></a>
   </main>
-
-  <script>
-    import "../../scripts/main.ts";
-  </script>
+  <script>import "../../scripts/case";</script>
 </Base>

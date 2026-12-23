@@ -1,8 +1,9 @@
 // Small helpers for the 2D simulations: a canvas at the right pixel ratio, rounded boxes, text, easing.
 import type { Ctx } from "./mount";
 
-export const MONO = '"JetBrains Mono Variable", ui-monospace, Consolas, monospace';
-export const SANS = '"Instrument Sans Variable", system-ui, sans-serif';
+export const CODE = "ui-monospace, Consolas, monospace";
+export const MONO = '"Zalando Sans Variable", system-ui, sans-serif';
+export const SANS = MONO;
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const ease = (t: number) => 1 - Math.pow(1 - clamp(t), 3);
@@ -41,8 +42,8 @@ export function create2d(ctx: Ctx) {
       g.closePath();
     },
     text(s: string, x: number, y: number, o: { size?: number; color?: string; align?: CanvasTextAlign; mono?: boolean; weight?: number; base?: CanvasTextBaseline; rtl?: boolean } = {}) {
-      g.font = `${o.weight ?? (o.mono ? 500 : 500)} ${o.size ?? 12}px ${o.mono ? MONO : SANS}`;
-      g.fillStyle = o.color ?? "#e6e9e7";
+      g.font = `${o.weight ?? (o.mono ? 500 : 500)} ${o.size ?? 13}px ${o.mono ? MONO : SANS}`;
+      g.fillStyle = o.color ?? "#f3efe8";
       g.textAlign = o.align ?? "left";
       g.textBaseline = o.base ?? "alphabetic";
       g.direction = o.rtl ? "rtl" : "ltr";
@@ -61,11 +62,11 @@ export function create2d(ctx: Ctx) {
       g.moveTo(x + l, y + h); g.lineTo(x, y + h); g.lineTo(x, y + h - l);
       g.stroke();
     },
-    tag(s: string, x: number, y: number, bg: string, fg = "#06120e") {
-      g.font = `500 10px ${MONO}`;
+    tag(s: string, x: number, y: number, bg: string, fg = "#13082a") {
+      g.font = `700 12px ${MONO}`;
       const w = g.measureText(s).width + 10;
       g.fillStyle = bg;
-      g.fillRect(x, y - 15, w, 15);
+      g.fillRect(x, y - 17, w, 17);
       g.fillStyle = fg;
       g.textAlign = "left";
       g.textBaseline = "alphabetic";

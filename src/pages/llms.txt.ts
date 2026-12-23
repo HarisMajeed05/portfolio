@@ -5,7 +5,7 @@ export function GET() {
   const lines = [
     `# ${ME.name}`,
     "",
-    `> ${ME.description}`,
+    `> ${ME.about}`,
     "",
     "## Contact",
     `- Email: ${ME.email}`,

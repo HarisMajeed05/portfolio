@@ -87,9 +87,9 @@ const make: Factory = (ctx) => {
       const ch = vertical ? ctx.h * 0.4 : ctx.h * 0.62;
 
       // chart frame
-      c.text("loss", cx, cy - 8, { mono: true, size: 10, color: "#7f8a86" });
+      c.text("loss", cx, cy - 8, { mono: true, size: 10, color: "#b9a9c9" });
       c.text("mAP@50", cx + cw, cy - 8, { mono: true, size: 10, color: ctx.col.sigHex, align: "right" });
-      g.strokeStyle = "rgba(230,233,231,0.1)";
+      g.strokeStyle = "rgba(255,247,239,0.1)";
       g.lineWidth = 1;
       for (let i = 0; i <= 4; i++) {
         g.beginPath();
@@ -114,8 +114,8 @@ const make: Factory = (ctx) => {
         g.arc(px(n), ey, 3, 0, 7);
         g.fill();
       };
-      curve((e) => loss(e, 1), 0, 1.8, "#e6e9e7");
-      curve((e) => loss(e, 0.7), 0, 1.8, "#7f8a86");
+      curve((e) => loss(e, 1), 0, 1.8, "#f3efe8");
+      curve((e) => loss(e, 0.7), 0, 1.8, "#b9a9c9");
       curve(map, 0, 1, ctx.col.sigHex, 2);
       // checkpoint flags
       for (const s of saves) {
@@ -126,12 +126,12 @@ const make: Factory = (ctx) => {
         g.lineTo(px(s), cy + ch);
         g.stroke();
         g.setLineDash([]);
-        if (stage === 1) c.text(`${s}`, px(s), cy + ch + 14, { mono: true, size: 9.5, color: "#7f8a86", align: "center" });
+        if (stage === 1) c.text(`${s}`, px(s), cy + ch + 14, { mono: true, size: 9.5, color: "#b9a9c9", align: "center" });
       }
       if (paused) {
-        g.fillStyle = "rgba(255,107,74,0.1)";
+        g.fillStyle = "rgba(255,106,85,0.1)";
         g.fillRect(cx, cy, cw, ch);
-        c.tag("INTERRUPTED  last.pt saved", cx + 10, cy + 24, ctx.col.warnHex, "#1a0600");
+        c.tag("INTERRUPTED  last.pt saved", cx + 10, cy + 24, ctx.col.warnHex, "#13082a");
       }
       c.text(`epoch ${String(Math.floor(epoch)).padStart(3, " ")}/${EPOCHS}`, cx, cy + ch + (stage === 1 ? 32 : 18), { mono: true, size: 11 });
 
@@ -145,22 +145,22 @@ const make: Factory = (ctx) => {
       const rows = 2;
       const cell = Math.min(gw / cols, gh / rows) - 8;
       if (cell > 40) {
-        c.text("validation batch", gx, gy - 4, { mono: true, size: 10, color: "#7f8a86" });
+        c.text("validation batch", gx, gy - 4, { mono: true, size: 10, color: "#b9a9c9" });
         for (let k = 0; k < cols * rows; k++) {
           const ox = gx + (k % cols) * (cell + 8), oy = gy + 6 + Math.floor(k / cols) * (cell + 8);
-          g.fillStyle = "rgba(255,255,255,0.035)";
+          g.fillStyle = "rgba(28,17,48,0.8)";
           c.rr(ox, oy, cell, cell, 6);
           g.fill();
           const r = cell * (0.2 + hash(k + 3) * 0.08);
           const mx = ox + cell * (0.35 + hash(k) * 0.3), my = oy + cell * (0.35 + hash(k + 11) * 0.3);
           const grd = g.createRadialGradient(mx - r * 0.3, my - r * 0.3, 2, mx, my, r);
-          grd.addColorStop(0, "#c9ced0");
-          grd.addColorStop(1, "#6d7679");
+          grd.addColorStop(0, "#ffe6a3");
+          grd.addColorStop(1, "#cc2454");
           g.fillStyle = grd;
           g.beginPath();
           g.arc(mx, my, r, 0, 7);
           g.fill();
-          g.strokeStyle = "rgba(0,0,0,0.3)";
+          g.strokeStyle = "rgba(255,247,239,0.12)";
           g.beginPath();
           g.arc(mx, my, r * 0.78, 0, 7);
           g.stroke();
@@ -169,7 +169,7 @@ const make: Factory = (ctx) => {
           if (q > 0.08) {
             const col = q > 0.55 ? ctx.col.sigHex : ctx.col.warnHex;
             c.bracket(mx - r - 3 + jx, my - r - 3 + jy, r * 2 + 6 + js, r * 2 + 6 + js, col, 6);
-            c.tag(`coin ${(0.3 + q * 0.69).toFixed(2)}`, mx - r - 3 + jx, my - r - 4 + jy, col, q > 0.55 ? "#06120e" : "#1a0600");
+            c.tag(`coin ${(0.3 + q * 0.69).toFixed(2)}`, mx - r - 3 + jx, my - r - 4 + jy, col, q > 0.55 ? "#13082a" : "#13082a");
           }
         }
       }

@@ -1,0 +1,14 @@
+// Glowing lines of light that always face the camera. Lines that cross do not add up, so joints stay clean.
+import { BufferAttribute, BufferGeometry, Color, CustomBlending, DynamicDrawUsage, MaxEquation, Mesh, ShaderMaterial, Vector3 } from "three";
+export class Ribbons {
+  mesh: Mesh; asp = { value: 1.6 }; private A; private B; private C; private g = new BufferGeometry(); private s = 0;
+  constructor(private cap: number, blend = true) {
+    this.A = new Float32Array(cap * 12); this.B = new Float32Array(cap * 12); this.C = new Float32Array(cap * 16); const K = new Float32Array(cap * 8), I = new Uint32Array(cap * 6); for (let i = 0; i < cap; i++) { const a = i * 4; I.set([a, a + 1, a + 2, a + 2, a + 1, a + 3], i * 6); for (let q = 0; q < 4; q++) { K[(a + q) * 2] = q % 2 ? 1 : -1; K[(a + q) * 2 + 1] = q < 2 ? 0 : 1; } }
+    const dyn = (a: Float32Array, k: number) => { const b = new BufferAttribute(a, k); b.setUsage(DynamicDrawUsage); return b; }; this.g.setAttribute("position", dyn(this.A, 3)); this.g.setAttribute("b", dyn(this.B, 3)); this.g.setAttribute("color", dyn(this.C, 4)); this.g.setAttribute("k", new BufferAttribute(K, 2)); this.g.setIndex(new BufferAttribute(I, 1));
+    this.mesh = new Mesh(this.g, new ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: 2, blending: CustomBlending, blendEquation: MaxEquation, uniforms: { asp: this.asp },
+      vertexShader: "attribute vec3 b; attribute vec4 color; attribute vec2 k; varying vec4 c; varying vec3 q; uniform float asp; void main(){ vec4 A = projectionMatrix * modelViewMatrix * vec4(position,1.), B = projectionMatrix * modelViewMatrix * vec4(b,1.); vec2 S = vec2(asp,1.), pa = A.xy / A.w * S, pb = B.xy / B.w * S, d = pb - pa; float l = max(length(d), 1e-5); d /= l; vec4 P = k.y < .5 ? A : B; float w = color.a * projectionMatrix[1][1] / P.w; vec2 o = vec2(-d.y, d.x) * k.x * w + d * (k.y * 2. - 1.) * w; P.xy += o / S * P.w; c = color; q = vec3(k.x * w, k.y < .5 ? -w : l + w, l); q /= max(w, 1e-6); gl_Position = P; }",
+      fragmentShader: "varying vec4 c; varying vec3 q; void main(){ float y = q.y - clamp(q.y, 0., q.z), d = length(vec2(q.x, y)); if (d > 1.) discard; gl_FragColor = vec4(c.rgb * (smoothstep(.42, .2, d) * .8 + pow(1. - d, 2.6) * .55), 1.); }" })); this.mesh.frustumCulled = false; this.mesh.renderOrder = 3; }
+  begin() { this.s = 0; }
+  line(a: Vector3, b: Vector3, w: number, c: Color, k: number) { if (this.s >= this.cap) return; const o = this.s * 12, u = this.s * 16; for (let q = 0; q < 4; q++) { a.toArray(this.A, o + q * 3); b.toArray(this.B, o + q * 3); this.C[u + q * 4] = c.r * k; this.C[u + q * 4 + 1] = c.g * k; this.C[u + q * 4 + 2] = c.b * k; this.C[u + q * 4 + 3] = w; } this.s++; }
+  end() { this.g.setDrawRange(0, this.s * 6); for (const x of ["position", "b", "color"]) (this.g.attributes[x] as BufferAttribute).needsUpdate = true; }
+}

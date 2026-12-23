@@ -36,11 +36,11 @@ const make: Factory = (ctx) => {
       c.clear();
       const pad = 20;
       const W = ctx.w - pad * 2;
-      const colors = [ctx.col.sigHex, "#e6e9e7", "#9aa5a1"];
+      const colors = [ctx.col.sigHex, "#f3efe8", "#d0c5da"];
 
       // the recording as a strip of coloured speaker segments
       const sy = pad + 18;
-      c.text("recording", pad, sy - 6, { mono: true, size: 10, color: "#7f8a86" });
+      c.text("recording", pad, sy - 6, { mono: true, size: 10, color: "#b9a9c9" });
       const heard = stage === 0 ? clamp(lt / 6) : 1;
       LINES.forEach(([who], i) => {
         const x0 = pad + (i / LINES.length) * W, w = W / LINES.length - 3;
@@ -58,7 +58,7 @@ const make: Factory = (ctx) => {
         g.stroke();
       });
       if (stage === 0) {
-        g.fillStyle = "#fff";
+        g.fillStyle = "#13082a";
         g.fillRect(pad + heard * W, sy - 4, 1.5, 42);
       }
 
@@ -101,10 +101,10 @@ const make: Factory = (ctx) => {
         const x = wide ? pad + W * 0.62 : pad;
         const y = wide ? ty : ty + LINES.length * lh + 14;
         const w = wide ? W * 0.38 : W;
-        g.fillStyle = "rgba(255,255,255,0.03)";
+        g.fillStyle = "rgba(28,17,48,0.8)";
         c.rr(x, y - 8, w, wide ? lh * 6.2 : 90, 10);
         g.fill();
-        g.strokeStyle = "rgba(230,233,231,0.14)";
+        g.strokeStyle = "rgba(255,247,239,0.14)";
         g.stroke();
         c.text("summary", x + 14, y + 12, { mono: true, size: 10, color: ctx.col.sigHex });
         SUMMARY.forEach((s, i) => {

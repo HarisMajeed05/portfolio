@@ -1,6 +1,6 @@
 // Runs every simulation on the page. Each .sim element is a viewport with stage buttons.
 // A scene module is only fetched when its viewport scrolls into view, and it only updates while visible.
-import type { RGB } from "./gl3d";
+type RGB = [number, number, number];
 
 export interface Ctx {
   root: HTMLElement;
@@ -56,11 +56,11 @@ const insts: Inst[] = [];
 const themeListeners: (() => void)[] = [];
 
 function readColours(ctx: Ctx) {
-  const sig = css("--sp", "#5ff0c8");
-  const warn = css("--warn", "#ff6b4a");
+  const sig = css("--sp", "#ff9a3c");
+  const warn = css("--warn", "#ff4d5e");
   ctx.col.sigHex = sig;
   ctx.col.warnHex = warn;
-  ctx.col.textHex = "#e6e9e7";
+  ctx.col.textHex = "#f3efe8";
   const set = (a: RGB, b: RGB) => {
     a[0] = b[0];
     a[1] = b[1];
@@ -68,12 +68,12 @@ function readColours(ctx: Ctx) {
   };
   set(ctx.col.sig, parse(sig));
   set(ctx.col.warn, parse(warn));
-  set(ctx.col.text, parse("#e6e9e7"));
+  set(ctx.col.text, parse("#f3efe8"));
 }
 
 function build(root: HTMLElement, reduced: boolean): Inst {
   const canvas = root.querySelector<HTMLCanvasElement>("canvas")!;
-  const view = root.querySelector<HTMLElement>(".sim__view")!;
+  const view = root.querySelector<HTMLElement>(".sim__view")!; let zoom = 1;
   const labelsEl = root.querySelector<HTMLElement>(".sim__labels")!;
   const readEl = root.querySelector<HTMLElement>(".sim__read")!;
   const logEl = root.querySelector<HTMLElement>(".sim__log");
@@ -97,7 +97,7 @@ function build(root: HTMLElement, reduced: boolean): Inst {
     stage: 0,
     stages: stageBtns.length,
     pointer: { x: 0, y: 0, down: false, inside: false, capture: false },
-    col: { sig: [0.37, 0.94, 0.78], sigHex: "#5ff0c8", warn: [1, 0.42, 0.29], warnHex: "#ff6b4a", text: [0.9, 0.91, 0.9], textHex: "#e6e9e7" },
+    col: { sig: [0.37, 0.94, 0.78], sigHex: "#ff9a3c", warn: [1, 0.42, 0.29], warnHex: "#ff4d5e", text: [0.9, 0.91, 0.9], textHex: "#f3efe8" },
     log(msg, warn = false) {
       if (!logEl) return;
       const d = document.createElement("div");
@@ -137,7 +137,7 @@ function build(root: HTMLElement, reduced: boolean): Inst {
       r.b.textContent = v.toFixed(2);
       const g = r.c!.getContext("2d")!;
       g.clearRect(0, 0, 260, 34);
-      g.strokeStyle = "rgba(230,233,231,0.14)";
+      g.strokeStyle = "rgba(255,247,239,0.14)";
       g.beginPath();
       g.moveTo(0, 17.5);
       g.lineTo(260, 17.5);
@@ -208,9 +208,7 @@ function build(root: HTMLElement, reduced: boolean): Inst {
     inst.clock = 0;
     inst.pending = 120;
     stageBtns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
-    const n = String(i + 1).padStart(2, "0");
-    descEl.innerHTML = `<b>${n}</b><span></span>`;
-    descEl.lastElementChild!.textContent = stageBtns[i]?.dataset.desc ?? "";
+    descEl.textContent = stageBtns[i]?.dataset.desc ?? "";
     // readouts belong to a stage, unless the scene keeps them running (the pendulum's plot)
     if (!ctx.keepRead) {
       reads.forEach((r) => r.row.remove());
@@ -223,8 +221,8 @@ function build(root: HTMLElement, reduced: boolean): Inst {
   // pointer in canvas pixels, scenes read it
   const pm = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
-    ctx.pointer.x = e.clientX - r.left;
-    ctx.pointer.y = e.clientY - r.top;
+    ctx.pointer.x = (e.clientX - r.left) / zoom;
+    ctx.pointer.y = (e.clientY - r.top) / zoom;
     ctx.pointer.inside = true;
   };
   canvas.addEventListener("pointermove", pm);
@@ -238,9 +236,9 @@ function build(root: HTMLElement, reduced: boolean): Inst {
 
   const ro = new ResizeObserver(() => {
     const r = view.getBoundingClientRect();
-    ctx.dpr = Math.min(devicePixelRatio || 1, ctx.compact ? 1.5 : 2);
-    ctx.w = Math.max(1, Math.round(r.width));
-    ctx.h = Math.max(1, Math.round(r.height));
+    zoom = Math.min(1.5, Math.max(1, r.width / 640)); ctx.dpr = Math.min(devicePixelRatio || 1, 2) * zoom; labelsEl.style.transform = `scale(${zoom})`;
+    ctx.w = Math.max(1, Math.round(r.width / zoom));
+    ctx.h = Math.max(1, Math.round(r.height / zoom));
     if (!inst.scene) {
       canvas.width = ctx.w * ctx.dpr;
       canvas.height = ctx.h * ctx.dpr;
@@ -295,7 +293,7 @@ function loop(now: number) {
 export function mountSims() {
   const roots = Array.from(document.querySelectorAll<HTMLElement>("[data-sim]"));
   if (!roots.length) return;
-  const reduced = document.documentElement.classList.contains("reduced");
+  const reduced = document.documentElement.classList.contains("calm");
   const io = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {

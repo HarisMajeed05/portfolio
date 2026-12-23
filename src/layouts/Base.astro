@@ -1,42 +1,24 @@
 ---
-import "@fontsource-variable/bricolage-grotesque/wght.css";
-import "@fontsource-variable/instrument-sans/wght.css";
-import "@fontsource-variable/jetbrains-mono/wght.css";
+import "@fontsource-variable/zalando-sans/wdth.css";
 import "../styles/global.css";
-import display from "@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url";
-import { ME, RESUMES, SITE } from "../data";
-
-interface Props {
-  title: string;
-  description: string;
-  jsonLd?: object[];
-  home?: boolean;
-  noindex?: boolean;
-}
-const { title, description, jsonLd = [], home = false, noindex = false } = Astro.props;
-
-const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const og = `${SITE}/og.jpg`;
-const anchor = (id: string) => (home ? `#${id}` : `${root}#${id}`);
-const THEMES = [
-  { id: "depth", label: "Depth", c1: "#0a0c0d", c2: "#5ff0c8" },
-  { id: "signal", label: "Signal", c1: "#090a09", c2: "#c8ff2e" },
-  { id: "thermal", label: "Thermal", c1: "#0d0a09", c2: "#ff6a3d" },
-  { id: "amber", label: "Amber", c1: "#0b0a07", c2: "#ffb81f" },
-  { id: "daylight", label: "Daylight", c1: "#eeede7", c2: "#c9300f" },
-];
+import font from "@fontsource-variable/zalando-sans/files/zalando-sans-latin-wdth-normal.woff2?url";
+import { ME, SITE, UPDATED } from "../data";
+interface Props { title: string; description: string; jsonLd?: object[]; home?: boolean; noindex?: boolean; image?: string; imageAlt?: string }
+const { title, description, jsonLd = [], home = false, noindex = false, image = "og.jpg", imageAlt = "Haris Majeed Raja in deep teal, with a colour face mesh inside a detection box" } = Astro.props;
+const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/", canonical = new URL(Astro.url.pathname, Astro.site).href, og = `${SITE}/${image}`, to = (id: string) => (home ? `#${id}` : `${root}#${id}`);
+const NAV = [["Work", "work"], ["Everything else", "projects"], ["About", "about"], ["Contact", "contact"]];
 ---
 
 <!doctype html>
-<html lang="en" data-theme="depth">
+<html lang="en" class:list={[{ home }]}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={ME.name} />
-    <meta name="theme-color" content="#0a0c0d" />
+    <meta name="theme-color" content="#04181c" />
+    <meta name="color-scheme" content="dark" />
     <meta name="robots" content={noindex ? "noindex" : "index, follow, max-image-preview:large, max-snippet:-1"} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={`${root}favicon.svg`} />
@@ -44,8 +26,7 @@ const THEMES = [
     <link rel="sitemap" href={`${root}sitemap-index.xml`} />
     <link rel="me" href={ME.github} />
     <link rel="me" href={ME.linkedin} />
-    <link rel="preload" href={display} as="font" type="font/woff2" crossorigin />
-
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content={home ? "profile" : "article"} />
     <meta property="og:site_name" content={ME.name} />
     <meta property="og:locale" content="en_US" />
@@ -55,67 +36,33 @@ const THEMES = [
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="Haris Majeed Raja, AI Engineer" />
+    <meta property="og:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
-
-    {jsonLd.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
-
+    <meta name="twitter:image:alt" content={imageAlt} />
+    {!home && !noindex && <><meta property="article:author" content={`${SITE}/`} /><meta property="article:modified_time" content={UPDATED} /></>}
+    {home && <><meta property="profile:first_name" content="Haris" /><meta property="profile:last_name" content="Majeed Raja" /></>}
+    {jsonLd.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": jsonLd }).replace(/</g, "\\u003c")} />}
     <script is:inline>
-      // I set the saved theme and flag the page before first paint so nothing flashes.
-      // If my main script has not started after 5s I lift the hidden states, so text is never stuck hidden.
-      (function () {
-        var h = document.documentElement;
-        h.classList.add("js");
-        try {
-          var t = localStorage.getItem("theme");
-          if (t) h.dataset.theme = t;
-          if (sessionStorage.getItem("seen")) h.classList.add("seen");
-        } catch (e) {}
-        // crawlers get the finished static page, no loader and no intro, because they screenshot early
-        var bot = /bot|crawl|spider|google-inspectiontool|lighthouse|pagespeed|chrome-lighthouse/i.test(navigator.userAgent);
-        if (bot || matchMedia("(prefers-reduced-motion: reduce)").matches) h.classList.add("reduced", "seen");
-        setTimeout(function () {
-          if (!h.classList.contains("ready")) h.classList.add("fallback");
-        }, 5000);
-      })();
+      (function () { var h = document.documentElement; h.classList.add("js"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) h.classList.add("calm"); try { if (sessionStorage.getItem("cover")) { sessionStorage.removeItem("cover"); h.classList.add("cover"); } } catch (e) {} })();
     </script>
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-      <symbol id="arr" viewBox="0 0 12 12"><path d="M2 10 10 2M4 2h6v6" fill="none" stroke="currentColor" stroke-width="1.6" /></symbol>
-    </svg>
-
-    <slot name="before" />
-
-    <header class="bar" id="bar">
-      <a class="brand" href={home ? "#top" : root} aria-label="Haris Majeed Raja, home"><i>HR</i><span>Haris Majeed Raja</span></a>
-      <nav class="nav" aria-label="Main">
-        <a href={anchor("work")}><small>02</small>Work</a>
-        <a href={anchor("experience")}><small>03</small>Experience</a>
-        <a href={anchor("stack")}><small>04</small>Toolbox</a>
-        <a href={anchor("contact")}><small>05</small>Contact</a>
-      </nav>
-      <div class="bar__end">
-        <button class="themebtn" id="themebtn" type="button" aria-label="Change colour scheme" aria-expanded="false" aria-controls="themes"><i></i></button>
-        <a class="btn btn--sig" data-mag href={`${root}resumes/${RESUMES[0].file}`} target="_blank" rel="noopener">Résumé <svg><use href="#arr" /></svg></a>
-        <button class="menu" type="button" aria-expanded="false" aria-controls="bar">Menu</button>
-      </div>
+    <header class="top">
+      <a class="top__name" href={home ? "#top" : root}>{ME.name}</a>
+      <nav class="top__nav" aria-label="Main">{NAV.map(([t, id]) => <a href={to(id)}>{t}</a>)}<a class="top__cv" href={`${root}resumes/Haris-Majeed-Raja-General.pdf`}>Résumé</a></nav>
+      <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     </header>
-
-    <div class="themes" id="themes" role="group" aria-label="Colour scheme">
-      <p class="mono">Colour scheme</p>
-      {THEMES.map((t) => <button type="button" data-theme-id={t.id} aria-pressed="false" style={`--c1:${t.c1};--c2:${t.c2}`}><i></i>{t.label}</button>)}
-    </div>
-
-    <div class="ruler" id="ruler" aria-hidden="true"><div class="ruler__ticks"></div><div class="ruler__mark" id="rmark"></div></div>
-    <div class="snap" id="snap" aria-hidden="true"></div>
-    <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
-
+    <nav class="menu" id="menu" aria-label="Menu" hidden>{NAV.map(([t, id]) => <a href={to(id)}>{t}</a>)}<a href={`${root}resumes/Haris-Majeed-Raja-General.pdf`}>Résumé</a></nav>
     <slot />
+    <script>
+      const b = document.querySelector<HTMLButtonElement>(".top__menu")!, m = document.querySelector<HTMLElement>(".menu")!;
+      const set = (on: boolean) => { b.setAttribute("aria-expanded", String(on)); b.textContent = on ? "Close" : "Menu"; m.hidden = !on; document.documentElement.classList.toggle("menu-on", on); };
+      b.addEventListener("click", () => set(m.hidden)); m.addEventListener("click", (e) => (e.target as HTMLElement).closest("a") && set(false));
+      addEventListener("keydown", (e) => { if (e.key === "Escape" && !m.hidden) { set(false); b.focus(); } });
+    </script>
   </body>
 </html>

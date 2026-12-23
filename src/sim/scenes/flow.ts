@@ -4,7 +4,7 @@ import { create2d, clamp, ease, hash, inOut, lerp, rgba } from "../c2d";
 import type { C2D } from "../c2d";
 import type { Ctx, Factory, SimScene } from "../mount";
 
-const MUTE = "#7f8a86";
+const MUTE = "#b9a9c9";
 
 // ---------- photos ----------
 // 12 shots in four scenes, two exact copies. Sharpness and exposure are fixed numbers so the choice is stable.
@@ -44,7 +44,7 @@ function photos(ctx: Ctx, c: C2D): SimScene {
     g.beginPath();
     g.arc(x + w * (0.3 + (i % 3) * 0.12), y + h * 0.35, h * 0.12, 0, 7);
     g.fill();
-    g.fillStyle = "rgba(0,0,0,0.35)";
+    g.fillStyle = "rgba(255,247,239,0.14)";
     g.beginPath();
     g.moveTo(x, y + h);
     g.lineTo(x + w * 0.4, y + h * 0.6);
@@ -54,11 +54,11 @@ function photos(ctx: Ctx, c: C2D): SimScene {
     g.fill();
     // soft shots get a blur veil
     if (p.sharp < 0.6) {
-      g.fillStyle = `rgba(11,14,15,${(0.6 - p.sharp) * 1.3})`;
+      g.fillStyle = `rgba(28,17,48,${(0.6 - p.sharp) * 1.3})`;
       g.fillRect(x, y, w, h);
     }
     g.restore();
-    g.strokeStyle = ghost ? "rgba(230,233,231,0.12)" : "rgba(230,233,231,0.22)";
+    g.strokeStyle = ghost ? "rgba(255,247,239,0.12)" : "rgba(255,247,239,0.22)";
     c.rr(x, y, w, h, 6);
     g.stroke();
   };
@@ -116,17 +116,17 @@ function photos(ctx: Ctx, c: C2D): SimScene {
         if (stage === 0) {
           const k = clamp((lt - i * 0.28) / 0.4);
           c.text(p.sha + "…", x, y + h + 12, { mono: true, size: 9.5, color: ctx.col.sigHex });
-          if (p.dupOf >= 0 && lt > 4) c.tag("same SHA-256", x, y + 12, ctx.col.warnHex, "#1a0600");
+          if (p.dupOf >= 0 && lt > 4) c.tag("same SHA-256", x, y + 12, ctx.col.warnHex, "#13082a");
           if (k > 0 && ctx.w > 640) c.text(`pHash ${(hash(i) * 5 | 0) + 1} bits apart`, x, y + h + 24, { mono: true, size: 8.5, color: MUTE });
         }
         if (stage === 2) {
           const k = ease(clamp((lt - i * 0.18) / 0.5));
           const s = score(p);
-          g.fillStyle = "rgba(230,233,231,0.1)";
+          g.fillStyle = "rgba(255,247,239,0.1)";
           g.fillRect(x, y + h + 5, w, 4);
-          g.fillStyle = best.includes(i) && lt > 4 ? ctx.col.sigHex : "#9aa5a1";
+          g.fillStyle = best.includes(i) && lt > 4 ? ctx.col.sigHex : "#d0c5da";
           g.fillRect(x, y + h + 5, w * s * k, 4);
-          c.text((s * k).toFixed(2), x + w, y + h + 20, { mono: true, size: 9, color: "#e6e9e7", align: "right" });
+          c.text((s * k).toFixed(2), x + w, y + h + 20, { mono: true, size: 9, color: "#f3efe8", align: "right" });
           if (best.includes(i) && lt > 4) c.bracket(x - 3, y - 3, w + 6, h + 6, ctx.col.sigHex, 6);
         }
         if (stage === 1) {
@@ -189,17 +189,17 @@ function files(ctx: Ctx, c: C2D): SimScene {
         const y = ly + i * rh;
         const moveK = stage === 3 && applied ? ease(clamp((lt - 0.4 - i * 0.35) / 0.8)) : 0;
         g.globalAlpha = k * (1 - moveK * 0.85);
-        g.fillStyle = "rgba(255,255,255,0.04)";
+        g.fillStyle = "rgba(28,17,48,0.8)";
         c.rr(lx + (1 - k) * -30, y, lw, rh - 6, 7);
         g.fill();
-        c.text(stage >= 2 ? nw : old, lx + 14 + (1 - k) * -30, y + (rh - 6) / 2 + 4, { mono: true, size: wide ? 11.5 : 10.5, color: stage >= 2 ? ctx.col.sigHex : "#e6e9e7" });
+        c.text(stage >= 2 ? nw : old, lx + 14 + (1 - k) * -30, y + (rh - 6) / 2 + 4, { mono: true, size: wide ? 11.5 : 10.5, color: stage >= 2 ? ctx.col.sigHex : "#f3efe8" });
         g.globalAlpha = 1;
         if (stage === 1 && wide) {
           const pk = ease(clamp((lt - i * 0.45) / 0.6));
-          c.text(`-> ${nw}`, lx + lw + 18, y + (rh - 6) / 2 + 4, { mono: true, size: 11, color: "#e6e9e7" });
+          c.text(`-> ${nw}`, lx + lw + 18, y + (rh - 6) / 2 + 4, { mono: true, size: 11, color: "#f3efe8" });
           c.tag(dir, lx + lw + 18, y + 12 + 2, ctx.col.sigHex);
           g.globalAlpha = 1 - pk;
-          g.fillStyle = "#0b0e0f";
+          g.fillStyle = "#13082a";
           g.fillRect(lx + lw + 10, y, ctx.w, rh);
           g.globalAlpha = 1;
         }
@@ -211,7 +211,7 @@ function files(ctx: Ctx, c: C2D): SimScene {
         c.text("approved folders", tx, 32, { mono: true, size: 10.5, color: MUTE });
         dirs.forEach((d, i) => {
           const y = ly + i * 40;
-          g.strokeStyle = "rgba(230,233,231,0.18)";
+          g.strokeStyle = "rgba(255,247,239,0.18)";
           c.rr(tx, y, ctx.w - tx - 20, 32, 7);
           g.stroke();
           c.text(d + "/", tx + 12, y + 20, { mono: true, size: 11.5 });
@@ -224,7 +224,7 @@ function files(ctx: Ctx, c: C2D): SimScene {
       if (stage === 2) {
         c.tag("DRY RUN  nothing moved  plan.csv", lx, ctx.h - 18, ctx.col.sigHex);
       }
-      if (stage === 3) c.tag(applied ? "APPLIED  move.log written" : "UNDONE  originals restored", lx, ctx.h - 18, applied ? ctx.col.sigHex : ctx.col.warnHex, applied ? "#06120e" : "#1a0600");
+      if (stage === 3) c.tag(applied ? "APPLIED  move.log written" : "UNDONE  originals restored", lx, ctx.h - 18, applied ? ctx.col.sigHex : ctx.col.warnHex, applied ? "#13082a" : "#13082a");
       ctx.read("f", "Files seen", String(stage === 0 ? Math.min(FILES.length, Math.floor(lt / 0.55) + 1) : FILES.length));
       ctx.read("m", "Mode", stage < 3 ? "dry run" : applied ? "apply" : "undone", undefined, stage === 3 && !applied);
       ctx.read("d", "Deleted", "0");
@@ -259,17 +259,17 @@ function shop(ctx: Ctx, c: C2D): SimScene {
       const names = ["Browser", "Express API", "MongoDB"];
       const top = 40;
       lanes.forEach((x, i) => {
-        g.strokeStyle = "rgba(230,233,231,0.18)";
+        g.strokeStyle = "rgba(255,247,239,0.18)";
         g.setLineDash([3, 4]);
         g.beginPath();
         g.moveTo(x, top + 26);
         g.lineTo(x, ctx.h - 20);
         g.stroke();
         g.setLineDash([]);
-        g.fillStyle = "#0b0e0f";
+        g.fillStyle = "#13082a";
         c.rr(x - 54, top, 108, 26, 6);
         g.fill();
-        g.strokeStyle = i === 1 ? ctx.col.sigHex : "rgba(230,233,231,0.3)";
+        g.strokeStyle = i === 1 ? ctx.col.sigHex : "rgba(255,247,239,0.3)";
         g.stroke();
         c.text(names[i], x, top + 17, { mono: true, size: 10.5, align: "center" });
       });
@@ -284,7 +284,7 @@ function shop(ctx: Ctx, c: C2D): SimScene {
         const ok = code < 400;
         // request to the API
         const k1 = ease(clamp(k / 0.35));
-        g.strokeStyle = "#e6e9e7";
+        g.strokeStyle = "#f3efe8";
         g.lineWidth = 1.3;
         g.beginPath();
         g.moveTo(lanes[0], y);
@@ -311,7 +311,7 @@ function shop(ctx: Ctx, c: C2D): SimScene {
           g.lineTo(lerp(lanes[1], lanes[0], k3), y + 24);
           g.stroke();
           g.setLineDash([]);
-          c.tag(`${code} ${code === 403 ? "Forbidden" : code === 201 ? "Created" : "OK"}`, (lanes[0] + lanes[1]) / 2 - 30, y + 38, col, ok ? "#06120e" : "#1a0600");
+          c.tag(`${code} ${code === 403 ? "Forbidden" : code === 201 ? "Created" : "OK"}`, (lanes[0] + lanes[1]) / 2 - 30, y + 38, col, ok ? "#13082a" : "#13082a");
         }
       });
       // the JWT, three parts
@@ -320,12 +320,12 @@ function shop(ctx: Ctx, c: C2D): SimScene {
         const parts = ["header", "claims: role=" + (stage ? role : "?"), "signature"];
         let x = jx;
         parts.forEach((p, i) => {
-          g.font = `500 9.5px "JetBrains Mono Variable", monospace`;
+          g.font = `500 9.5px "Zalando Sans Variable", monospace`;
           const w = g.measureText(p).width + 14;
-          g.fillStyle = rgba(i === 1 ? ctx.col.sigHex : "#e6e9e7", i === 1 ? 0.18 : 0.07);
+          g.fillStyle = rgba(i === 1 ? ctx.col.sigHex : "#f3efe8", i === 1 ? 0.18 : 0.07);
           c.rr(x, jy - 16, w, 20, 5);
           g.fill();
-          c.text(p, x + 7, jy - 2, { mono: true, size: 9.5, color: i === 1 ? ctx.col.sigHex : "#e6e9e7" });
+          c.text(p, x + 7, jy - 2, { mono: true, size: 9.5, color: i === 1 ? ctx.col.sigHex : "#f3efe8" });
           x += w + 4;
         });
       }
@@ -366,10 +366,10 @@ function usb(ctx: Ctx, c: C2D): SimScene {
       const pad = 24;
       const W = ctx.w - pad * 2;
       const band = (y: number, h: number, name: string, on: boolean) => {
-        g.fillStyle = on ? "rgba(95,240,200,0.06)" : "rgba(255,255,255,0.025)";
+        g.fillStyle = on ? "rgba(255,178,122,0.06)" : "rgba(28,17,48,0.8)";
         c.rr(pad, y, W, h, 10);
         g.fill();
-        g.strokeStyle = on ? ctx.col.sigHex : "rgba(230,233,231,0.14)";
+        g.strokeStyle = on ? ctx.col.sigHex : "rgba(255,247,239,0.14)";
         g.stroke();
         c.text(name, pad + 14, y + 20, { mono: true, size: 10, color: on ? ctx.col.sigHex : MUTE });
       };
@@ -384,10 +384,10 @@ function usb(ctx: Ctx, c: C2D): SimScene {
       g.fillStyle = "#2a3231";
       c.rr(px, py - 12, 50, 24, 4);
       g.fill();
-      g.fillStyle = "#0b0e0f";
+      g.fillStyle = "#13082a";
       g.fillRect(px + 8, py - 5, 34, 10);
       const dx = lerp(px - 120, px + 12, ease(k));
-      g.fillStyle = plugged ? "#cdd4d1" : "#7f8a86";
+      g.fillStyle = plugged ? "#efe6f2" : "#b9a9c9";
       c.rr(dx, py - 8, 70, 16, 3);
       g.fill();
       g.fillStyle = "#3c4644";
@@ -397,10 +397,10 @@ function usb(ctx: Ctx, c: C2D): SimScene {
 
       // the kernel callback
       const cx = ctx.w / 2 - 40;
-      g.fillStyle = "#0b0e0f";
+      g.fillStyle = "#13082a";
       c.rr(cx, ys[1] + 30, 220, bh - 44, 8);
       g.fill();
-      g.strokeStyle = "rgba(230,233,231,0.2)";
+      g.strokeStyle = "rgba(255,247,239,0.2)";
       g.stroke();
       c.text("usb_notify(action, dev)", cx + 12, ys[1] + 52, { mono: true, size: 11 });
       c.text(plugged ? "case USB_DEVICE_ADD" : "case USB_DEVICE_REMOVE", cx + 12, ys[1] + 70, { mono: true, size: 10, color: plugged ? ctx.col.sigHex : ctx.col.warnHex });
@@ -426,7 +426,7 @@ function usb(ctx: Ctx, c: C2D): SimScene {
         const total = 1;
         const pp = stage === 0 ? clamp(lt / 2.5) * 0.4 : stage === 1 ? 0.4 + clamp(lt / 2.5) * 0.3 : 0.7 + clamp(lt / 2.5) * 0.3;
         const dotY = pp < 0.4 ? lerp(py - 14, ys[1] + bh / 2, pp / 0.4) : ys[1] + bh / 2 - (pp - 0.4) / 0.6 * (bh * 1.0);
-        g.fillStyle = "#fff";
+        g.fillStyle = "#13082a";
         g.beginPath();
         g.arc(pp < 0.4 ? px + 25 : cx + 110, dotY, 4, 0, 7);
         g.fill();
@@ -438,13 +438,13 @@ function usb(ctx: Ctx, c: C2D): SimScene {
         const a = stage >= 2 ? clamp((lt - i * 0.25) / 0.3) : 0;
         if (a > 0) {
           g.globalAlpha = a;
-          c.text(l, sx, ys[0] + 42 + i * 14, { mono: true, size: 10.5, color: l.startsWith("#") ? MUTE : "#e6e9e7" });
+          c.text(l, sx, ys[0] + 42 + i * 14, { mono: true, size: 10.5, color: l.startsWith("#") ? MUTE : "#f3efe8" });
           g.globalAlpha = 1;
         }
       });
       const fx = ctx.w - pad - 190;
       const open = k > 0.5;
-      g.fillStyle = "rgba(255,255,255,0.04)";
+      g.fillStyle = "rgba(28,17,48,0.8)";
       c.rr(fx, ys[0] + 28, 170, bh - 42, 9);
       g.fill();
       g.strokeStyle = open ? ctx.col.sigHex : ctx.col.warnHex;

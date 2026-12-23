@@ -1,0 +1,12 @@
+// The home page. Loading is my picture getting sharper, scrolling is a film with eight scenes, and the boxes on top are the detector.
+import { $, $$, calm, gsap, glide, lenis, page, painted, root, small } from "./motion"; import { drum } from "./drum";
+const film = $(".film"), stops = $$(".stop"), end = $("#contact"), names = stops.map((s) => s.dataset.world!), GAP = small ? .8 : .95, V = () => innerHeight; page(); drum();
+// where every stop starts and ends, counted in screens
+const at: { s: number; e: number }[] = []; { let y = 0; names.forEach((n, i) => { const len = i === 0 ? .3 : i === 1 ? 1.25 : small ? 1.0 : 1.35; at.push({ s: y, e: y + len }); y += len + (names[i + 1] === n ? .55 : GAP); }); film.style.height = `calc(${(at.at(-1)!.e + 1.02) * 100}svh)`; $$(".mark").forEach((m) => (m.style.top = `${(at[+m.dataset.i!].s + .02) * 100}svh`)); }
+const go = (i: number) => glide(at[i].s * V() + 2); $$("[data-go]").forEach((b) => b.addEventListener("click", () => go(+b.dataset.go!)));
+document.addEventListener("click", (e) => { const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#"]'), h = a?.getAttribute("href"); if (!a || !h || h === "#main") return; e.preventDefault(); const t = h === "#top" ? null : document.getElementById(h.slice(1)); history.replaceState(null, "", h === "#top" ? location.pathname : h); glide(t ?? 0); if (t) { const f = $("h2", t.classList.contains("mark") ? stops[+t.dataset.i!] : t); f?.setAttribute("tabindex", "-1"); f?.focus({ preventScroll: true }); } });
+{ const b = $<HTMLButtonElement>("[data-copy]"); b?.addEventListener("click", async () => { try { await navigator.clipboard.writeText(b.dataset.copy!); b.textContent = "Copied"; } catch { b.textContent = b.dataset.copy!; } setTimeout(() => (b.textContent = "Copy my email"), 2200); }); }
+
+// without a graphics chip, or for people who want less motion, the page shows still pictures
+const sharp = () => { const p = $<HTMLImageElement>(".stop--me .pic img"); p.src = p.dataset.full!; };
+if (calm) { root.classList.add("flat"); sharp(); } else { lenis?.stop(); painted().then(() => import("./reel")).then((m) => m.start({ at, stops, end, names, GAP, V })).catch((e) => { console.info(e); root.classList.add("flat"); sharp(); $(".load")?.remove(); lenis?.start(); gsap.set("[data-in]", { clearProps: "all" }); $$(".ln").forEach((l) => (l.style.clipPath = "none")); $$(".stop").forEach((s) => (s.inert = false)); }); }

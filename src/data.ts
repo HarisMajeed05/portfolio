@@ -1,22 +1,24 @@
-// Everything the site says lives here. It comes from my four resumes and my repo READMEs,
+// Everything the site says lives here. It comes from my resumes, my repos and my own test logs,
 // nothing is invented. I update this file and every page, the sitemap and llms.txt follow.
 
+import { UPDATED } from "./updated.mjs";
+export { UPDATED };
 export const SITE = "https://harismajeed05.github.io/portfolio";
 const GH = "https://github.com/HarisMajeed05";
 
 export const ME = {
   name: "Haris Majeed Raja",
-  role: "AI Engineer",
-  org: "MLBench",
+  role: "Computer Vision Engineer",
+  org: "Orzeh Technologies",
   place: "Lahore, Pakistan",
   email: "harismajeed0501@gmail.com",
   github: GH,
   linkedin: "https://www.linkedin.com/in/haris-majeed-raja",
-  title: "Haris Majeed Raja | AI Engineer, Computer Vision",
-  description:
-    "Haris Majeed Raja is an AI Engineer at MLBench in Lahore, Pakistan. He builds computer vision pipelines, explainable deepfake detection and RAG systems. Projects, experience and resumes.",
-  lead: "I build computer vision systems from annotation to production, and I measure every change before it ships.",
-  open: "Computer vision roles, graduate research",
+  title: "Haris Majeed Raja | Computer Vision Engineer in Lahore",
+  description: "Haris Majeed Raja, Computer Vision Engineer at Orzeh Technologies and AI Engineer at MLBench in Lahore, Pakistan. Projects, experience and résumé.",
+  about:
+    "Haris Majeed Raja is a Computer Vision Engineer at Orzeh Technologies and an AI Engineer at MLBench in Lahore, Pakistan. Hygiene monitoring from CCTV, kitchen behaviour detection on a TV box, sports analytics and explainable deepfake detection.",
+  open: "Computer vision roles, client projects and graduate research",
 };
 
 export const RESUMES = [
@@ -26,53 +28,41 @@ export const RESUMES = [
   { label: "Software", file: "Haris-Majeed-Raja-Software.pdf" },
 ];
 
-// four things I have shipped, said in words first and backed by one fact each
-export const PROOF = [
-  { head: "Swapped a client's three-model PDF pipeline for one model", fact: "F1 0.8568 to 0.8896" },
-  { head: "Made explainable deepfake detection run on one consumer GPU", fact: "Over 80% smaller than prior work" },
-  { head: "Distilled a smaller hand and foot pose model for CCTV", fact: "18k images pseudo-labelled" },
-  { head: "Trained two custom YOLO11 detectors", fact: "0.99 mAP@50 on both" },
-];
-
-export const EXPERIENCE = [
+export type Job = { when: string; role: string; org: string; now?: boolean; points: string[]; link?: [string, string] };
+export const EXPERIENCE: Job[] = [
+  {
+    when: "Dec 2026 to now",
+    role: "Computer Vision Engineer",
+    org: "Orzeh Technologies",
+    now: true,
+    points: [
+      "Making kitchen behaviour detection run on a small ARM TV box with no GPU: gloves, sleeves, cap and hand washing, once a second, from a live camera.",
+      "Measured on the real box: 0.85 seconds of work per second of video, none late in the live tests, and 94.5% agreement with labels I made by hand.",
+      "Compared nine trackers and dropped every shortcut that looked fast but missed real changes.",
+    ],
+    link: ["Kitchen behaviour on the edge", "kitchen-edge"],
+  },
   {
     when: "Jun 2026 to now",
     role: "AI Engineer",
-    org: "MLBench Pvt Ltd",
+    org: "MLBench",
+    now: true,
     points: [
-      "Build computer vision pipelines for client projects end to end: annotation, training, evaluation and production services.",
-      "Replaced a three-model document field pipeline with one fine-tuned RF-DETR-Base. F1 rose from 0.8568 to 0.8896.",
-      "Built Hygiene AI, a CCTV backend that turns hand and foot touches into a live per-zone hygiene index and heatmap.",
-      "Trained DINOv2-B classifiers that grade rice grains and identify the variety of the full ones.",
+      "Own the backend of Hygiene AI, which turns ordinary CCTV into a live hygiene index for every zone, with alerts and three user roles.",
+      "Replaced a client's three-model form pipeline with one fine-tuned RF-DETR-Base. F1 went from 0.8568 to 0.8896.",
+      "Trained DINOv2-B classifiers that grade rice grains, and built match analytics demos for football and taekwondo.",
     ],
+    link: ["Hygiene AI", "hygiene-ai"],
   },
   {
     when: "Aug 2025 to Jun 2026",
     role: "Teaching Assistant",
     org: "Information Technology University",
-    points: [
-      "Taught system design, version control, testing, search algorithms and machine learning fundamentals.",
-      "Mentored student teams on model selection and experiment design, reviewed their code and graded exams.",
-    ],
+    points: ["Software Engineering and Artificial Intelligence. Taught testing, system design, search and machine learning basics, mentored project groups and reviewed their code."],
   },
-  {
-    when: "Jun to Aug 2025",
-    role: "Machine Learning Intern",
-    org: "Arch Technologies",
-    points: ["Built spam detection, housing price regression and digit and iris classifiers with scikit-learn and NLTK."],
-  },
-  {
-    when: "Jul to Aug 2025",
-    role: "Front-End Intern",
-    org: "Certura",
-    points: ["Built a responsive portfolio site, a to-do app and a weather dashboard on the OpenWeather API."],
-  },
-  {
-    when: "Jun to Sep 2024",
-    role: "Salesforce Admin Intern",
-    org: "Incredibles",
-    points: ["Finished the Salesforce Administrator path on Trailhead: data modeling, reports, dashboards, flows and basic Apex."],
-  },
+  { when: "Jul to Aug 2025", role: "Front-End Intern", org: "Certura", points: ["A responsive portfolio site, a to-do app and a weather dashboard on the OpenWeather API."] },
+  { when: "Jun to Aug 2025", role: "Machine Learning Intern", org: "Arch Technologies", points: ["Spam detection, house price regression, digit and iris classifiers with scikit-learn and NLTK."] },
+  { when: "Jun to Sep 2024", role: "Salesforce Admin Intern", org: "Incredibles", points: ["The Salesforce Administrator path on Trailhead: data modeling, reports, dashboards, flows and basic Apex."] },
 ];
 
 export const EDUCATION = {
@@ -83,48 +73,12 @@ export const EDUCATION = {
 };
 
 export const SKILLS = [
-  { group: "Vision", items: ["RF-DETR", "YOLO", "DINOv2", "CLIP", "RTMW / MMPose", "ByteTrack", "MediaPipe", "OpenCV", "ONNX"] },
-  { group: "Language and speech", items: ["Transformers", "BLIP-2", "LLaVA-Mini", "Whisper", "LangChain", "FAISS", "RAG", "DocTR", "Tesseract"] },
-  { group: "Backend and web", items: ["FastAPI", "Flask", "Django", "Node.js", "React", "MongoDB", "Redis", "WebSockets", "JWT"] },
-  { group: "Languages and tools", items: ["Python", "C++", "C", "Java", "SQL", "PyTorch", "scikit-learn", "Git", "RunPod", "Linux"] },
+  { group: "Vision", items: ["YOLO11 and YOLO26", "RF-DETR", "RTMW / MMPose", "DINOv2", "CLIP, MobileCLIP, SigLIP", "SegFormer", "X3D and VideoMAE", "HybridSORT, ByteTrack", "MediaPipe", "OpenCV"] },
+  { group: "Making it run", items: ["ONNX Runtime", "ARM boards", "Distillation", "RunPod", "Linux", "FFmpeg and PyAV", "Docker"] },
+  { group: "Language and speech", items: ["Transformers", "BLIP-2", "LLaVA-Mini", "Whisper", "LangChain", "FAISS", "DocTR", "Tesseract"] },
+  { group: "Product", items: ["FastAPI", "React", "Node.js", "Django", "Flask", "MongoDB", "Redis", "SQLite", "WebSockets"] },
+  { group: "Languages", items: ["Python", "C++", "C", "JavaScript", "TypeScript", "Kotlin", "SQL", "Java"] },
 ];
-
-
-// every public repo on github.com/HarisMajeed05 plus the work that is not public, with the tools each one really uses.
-// The toolbox counts from this list, so a number there is a number of repos or projects I can point at.
-const WORK: string[][] = [
-  ["Python", "FastAPI", "PyTorch", "YOLO", "RTMW / MMPose", "ONNX", "MongoDB", "Redis", "RunPod"], // Hygiene AI, client work
-  ["Python", "RF-DETR", "YOLO", "DocTR", "Tesseract", "PyTorch"], // document field detection, client work
-  ["Python", "PyTorch", "BLIP-2", "LLaVA-Mini", "CLIP", "Transformers", "Flask"], // deepfake detection, research
-  ["Python", "DINOv2", "PyTorch"], // rice grain grading, client work
-  ["Python", "YOLO", "ByteTrack", "OpenCV", "PyTorch"], // footfall-counter-yolo
-  ["Python", "YOLO", "PyTorch", "OpenCV"], // yolo-model-training-deployment
-  ["Python", "OpenCV", "CLIP"], // ai-photo-selector
-  ["Python", "MediaPipe", "Whisper", "OpenCV", "Flask"], // gestvox
-  ["Python", "React", "FastAPI", "MongoDB", "LangChain", "FAISS", "RAG", "Tesseract", "Transformers"], // legal-ai-chatbot
-  ["Python", "Whisper", "PyTorch", "Transformers"], // pashto-asr
-  ["Python", "Django", "Whisper", "Transformers"], // ai-meeting-summarizer
-  ["Python", "Whisper"], // ai-file-organizer
-  ["Python", "React", "FastAPI", "WebSockets", "MongoDB", "JWT"], // live-whiteboard
-  ["React", "Node.js", "MongoDB", "JWT"], // airbnb-inspired-homepage
-  ["Python", "PyTorch", "C"], // furuta-pendulum-rl
-  ["C++"], // cpp-compiler-from-scratch
-  ["C", "Linux"], // kernel_module
-  ["C++"], // search-engine
-  ["C++"], // doss-shell-text-editor
-  ["Python", "PyTorch", "OpenCV"], // self-driving-rl
-  ["Python", "YOLO", "PyTorch"], // object-defect-detection
-  ["Python", "PyTorch", "Transformers", "FastAPI", "FAISS", "RAG"], // scratchgpt
-  ["Whisper"], // mini-jarvis, Kotlin
-  ["Python", "React", "FastAPI", "MongoDB", "JWT", "LangChain", "RAG"], // brainbox-ai-chatbot-app
-  ["React"], // hours-planner
-  ["Python", "Whisper", "SQL"], // ai-voice-note-to-task
-  ["C++"], ["C++"], ["C++"], ["C++"], ["C++"], ["C++"], ["C++"], // shogi, gomuko 1 and 2, solitaire, snake, mini-excel, chess
-  ["Python"], ["Python"], ["Python"], // paint-brush, gomuko-py1, gomuko-py2
-];
-// Git covers all of it, plus the C# calculator and the Kotlin persian-bridge app that use none of the listed tools
-const REPO_COUNT = WORK.length + 2;
-export const toolUses = (tool: string) => (tool === "Git" ? REPO_COUNT : WORK.filter((w) => w.includes(tool)).length);
 
 export type Project = {
   slug: string;
@@ -139,7 +93,12 @@ export type Project = {
   stack: string[];
   repo?: string;
   note?: string;
-  scene: string;
+  scene?: string; // the small simulation on the page
+  gl?: string; // or a full scene of its own
+  lab?: "hand" | "box"; // a demo made only for this page
+  proof?: { k: string; v: string; how: string }[]; // measured results
+  dropped?: { t: string; d: string }[]; // what I tried and why it went
+  limits?: string[];
   stages: { t: string; d: string }[];
 };
 
@@ -157,29 +116,136 @@ export const PROJECTS: Project[] = [
     title: "Hygiene AI",
     group: "vision",
     kind: "MLBench client work",
-    when: "2026",
-    lead: "Existing CCTV streams in, a live hygiene index and heatmap per zone out.",
-    brief: "MLBench client work that turns the CCTV cameras a place already has into a live hygiene score. It counts only hand and foot touches inside zones drawn on the camera view, combines them with detected cleaning events, and gives every zone a score and a heatmap. Alerts to the right team are the next phase.",
-    facts: ["Hands and feet only, never torso, hips or knees", "Heat grows with how long something stays, blue to red", "18k images pseudo-labelled to distil a smaller pose model", "More than 900 automated tests"],
+    when: "2026 to now",
+    lead: "Ordinary CCTV tells the staff which surface needs cleaning, and notices when it has been cleaned.",
+    brief: "Most places clean by the clock. Hygiene AI cleans by use. It watches the surfaces a customer marks on the camera picture, counts real touches by hands and feet, and keeps a dirt index for every small cell of every zone. When a zone gets too dirty the right person hears about it. When someone wipes it, only the cells the cloth passed over go back to clean. I own the whole backend.",
+    facts: ["Counts only hands and feet, never faces or bodies", "A touch has to last about a second, half a second on door handles", "People are pixelated in the live picture by default", "More than 1,700 automated tests"],
     points: [
-      "Detects hand and foot touches on zones the user draws, and combines them with detected cleaning events into a live per-zone hygiene index.",
-      "Two stages: a light YOLO person detector on downscaled frames, then pose estimation on native-resolution zone crops, only when a person is near a zone.",
-      "Each zone has a type, surface, material with a confidence, a wet or dry state and an S1 to S4 sensitivity. Below 0.70 confidence a material stays unconfirmed. The type decides which contacts count: hands on counters, feet on floors.",
-      "Contact rules use dwell time, per-surface minimum durations and occlusion handling. Settings sit in a versioned registry of 132 settings with audit history, covered by more than 900 automated tests.",
-      "Distilled a smaller hand and foot pose model. RTMW3D-X pseudo-labelled about 18k images, an RTMW-l student was fine-tuned on 48 keypoints and shipped as an ONNX drop-in, switchable by config.",
-      "Per-user data isolation with MongoDB as the primary store and Redis as a cache that buffers writes during outages. REST and live-update API for the web team's Next.js frontend.",
-      "P1 plan: an alert lifecycle with WhatsApp, Teams, SMS and e-mail routing, roles and tenants, SLA reports, and a best-effort two-camera height check to tell hovering from touching.",
+      "Two stages keep it affordable. A light person detector looks at a small copy of the picture, and the pose model only runs on the full-resolution crop of a zone when somebody is near it.",
+      "I distilled the pose model for the job. RTMW3D-X labelled about 18,000 images, and a smaller RTMW-l student learned 48 hand and foot points from them. It went into production as an ONNX file behind a config switch.",
+      "Cleaning is detected, not assumed. A segmentation model finds the cloth, a tracker follows it, and a wipe only counts with real back and forth strokes and a hand at the cloth. Somebody carrying a towel past the table is not a cleaning.",
+      "Every number can be explained. The index is calculated from stored touches and cleanings, so the system can show exactly why a cell is red, and which settings were active at that moment.",
+      "Alerts have a life. One opens when a zone turns red, somebody acknowledges it, and a detected cleaning closes it. Admins, managers and cleaners each see only what is theirs.",
+      "It knows when not to judge. At night, when a camera switches to infrared, the analysis pauses. A hand hidden behind a body marks the time as unobserved. A frozen picture raises no alarm.",
+      "Moving the picture scaling onto the GPU decoder took one 4K camera from 273% to 171% of a CPU core.",
     ],
-    stack: ["Python", "FastAPI", "PyTorch", "YOLO", "RTMW / MMPose", "ONNX", "MongoDB", "Redis", "RunPod"],
-    note: "Client work, no public repo",
-    scene: "cctv",
+    proof: [
+      { k: "Images labelled by the teacher model", v: "18,000", how: "RTMW3D-X pseudo-labels, then an RTMW-l student fine-tuned on 48 keypoints" },
+      { k: "CPU for one 4K camera", v: "273% to 171%", how: "Percent of one core, measured on the server before and after GPU scaling" },
+      { k: "Automated tests", v: "1,700+", how: "Touch rules, wipe rules, roles, alerts and every endpoint the web app calls" },
+    ],
+    limits: ["The camera cannot see detergent, so how well a wipe cleans is a setting, not a measurement.", "Telling a hovering hand from a touching hand with one camera is still an estimate. Dwell time does most of the work."],
+    stack: ["Python", "FastAPI", "PyTorch", "YOLO", "RTMW / MMPose", "SegFormer", "ONNX", "MongoDB", "Redis", "SQLite", "RunPod"],
+    note: "Client work, so the code is private",
+    lab: "hand",
     stages: [
-      { t: "Zones", d: "Users draw each zone on the camera view and pick its type from a dropdown. The type fixes which contacts count: hands on counters, feet on floors, never torso, hips or knees." },
-      { t: "Two stages", d: "A light person detector scans the downscaled frame. Pose runs on a native-resolution zone crop only when someone is in or next to a zone, so idle frames cost nothing." },
-      { t: "Hand and foot events", d: "Only hands and feet count, and only inside a marked zone. A wrist over a zone for about a second becomes a hand event, projected through the surface plane. Ankles go through the floor plane. A torso, an elbow or a wrist outside the zone never counts, and an occluded wrist marks the time as unobserved." },
-      { t: "Index and cleaning", d: "Events add to a contamination index per zone cell, drawn as a heatmap. A cloth or mop detector marks the cleaning, and only the cells it actually covered reset, so a floor can read 72% mopped." },
-      { t: "Alerts", d: "P1 plan. When the index crosses the zone's S1 to S4 threshold, one alert opens, goes to the right team and closes once cleaning is detected in that zone." },
-      { t: "Two views", d: "P1 plan, best effort. A second camera angle can measure how high a fingertip is above the surface, to tell a hover from a touch. If it does not beat the single view, the single view stays." },
+      { t: "Mark the zones", d: "The customer clicks the corners of each surface on the camera picture and says what it is. A counter listens to hands, a floor listens to feet." },
+      { t: "Wait for people", d: "A light detector checks a small copy of the picture. Nothing heavy runs on an empty room." },
+      { t: "Count touches", d: "Wrists, fingertips and ankles are followed inside the zone. Contact counts after its minimum time, and spreads over the cells it covered." },
+      { t: "Keep the index", d: "Every cell adds up its touches. The heatmap, the zone colour and the reports all read the same index." },
+      { t: "See the cleaning", d: "The cloth is found and tracked. Back and forth strokes make it a wipe, and only the cells under it are reset." },
+      { t: "Tell someone", d: "A red zone opens one alert. It is acknowledged by a person and closed by the next cleaning." },
+    ],
+  },
+  {
+    slug: "kitchen-edge",
+    title: "Kitchen behaviour on a TV box",
+    group: "vision",
+    kind: "Orzeh Technologies",
+    when: "Dec 2026 to now",
+    lead: "Gloves, sleeves, cap and hand washing, checked once a second on a small ARM box with no GPU.",
+    brief: "A kitchen camera should answer four plain questions about the cook: gloves on, sleeves up, cap on, hands washed. The first version ran on a desktop GPU. This one runs on a cheap Android TV box with four small ARM cores and 1.9 GB of memory, next to the camera, so no video has to leave the kitchen.",
+    facts: ["Four Cortex-A53 cores, 1.9 GB of memory, no GPU", "0.85 s of work per second of video, none late", "After setup it needs no network"],
+    points: [
+      "Every second the box takes one picture. A small pose model finds the person, a tracker keeps them the same person, and the hands, head and forearms are cut out for the checks that need them.",
+      "The checks take turns. Gloves every second, the cap every two, hand washing every four, so no single second carries everything.",
+      "Washing hands is a movement, not a pose. A tiny video model looks at four pictures of the hands, once wide and once tight, and the higher score counts.",
+      "Sleeves need no model at all. The forearm is compared with the person's own shirt and upper arm, which kept working in a dim room where a fixed skin colour range failed.",
+      "I labelled the test videos by hand, second by second, and scored every change against them.",
+    ],
+    proof: [
+      { k: "Agreement with my hand labels", v: "94.5%", how: "Average of gloves, sleeves, cap and washing on three kitchen videos, scored second by second" },
+      { k: "The desktop GPU version", v: "93.5%", how: "Same videos, same labels. The small one lost nothing" },
+      { k: "Time per sample on the box", v: "0.85 s", how: "Average of an 80 second live test with the newest washing check. No sample was late" },
+      { k: "Peak memory", v: "about 500 MB", how: "Measured on the box, 494 to 554 MB on 480p videos" },
+    ],
+    dropped: [
+      { t: "Checking gloves every few seconds", d: "Looked free on real videos, then missed 8 to 36% of the changes in a harder test." },
+      { t: "8-bit weights", d: "Lost accuracy on the cap, and is not always faster on this chip." },
+      { t: "A tiny glove model on its own", d: "Better in good light, much worse in dim or yellow light." },
+      { t: "Turning on appearance matching in the tracker", d: "Slower and worse. Everyone in a kitchen wears the same black shirt." },
+    ],
+    limits: ["The test set is small: three kitchen videos and a few live sessions. A new kitchen will need its own check.", "Those three videos contain no hand washing, so their washing score only shows that there are no false alarms.", "Rubbing hands in the air, without water, was only tested on six clips of one person."],
+    stack: ["Python", "ONNX Runtime", "YOLO26n-pose", "MobileCLIP-S1", "X3D-XS", "HybridSORT", "OpenCV", "PyAV", "Debian on ARM"],
+    repo: `${GH}/kitchen-behaviour-detection`,
+    note: "The desktop version is public, the box version is private",
+    lab: "box",
+    stages: [
+      { t: "Find the cook", d: "YOLO26n-pose at 320 by 192 pixels returns the person and the joints. HybridSORT keeps the identity." },
+      { t: "Cut out what matters", d: "Hands, head and forearms are cropped from the joints. Everything else is ignored." },
+      { t: "Ask the small questions", d: "MobileCLIP-S1 compares the hand and head crops with short descriptions. Colour decides the sleeves." },
+      { t: "Watch the hands move", d: "X3D-XS looks at four frames of the hands to recognise washing." },
+      { t: "Smooth the answers", d: "Gloves need about eight seconds before the answer changes, washing about two. That stops flicker." },
+    ],
+  },
+  {
+    slug: "football-analytics",
+    title: "Football match analytics",
+    group: "vision",
+    kind: "Client demo",
+    when: "Dec 2026",
+    lead: "One panning camera in, every player on a map of the pitch out.",
+    brief: "Five minutes of a youth match, filmed by one camera that pans and zooms by itself. The players are as small as 25 pixels and the ball about 7. I worked out how the camera moves, placed every frame on a 105 by 68 metre pitch, and turned the picture into positions, speeds, possession and space control. The match on this page is 45 seconds of that output.",
+    facts: ["No football training data, only the standard YOLO26x weights", "Player positions 30 times a second, in metres", "The error of every number is written down"],
+    points: [
+      "The camera comes first. SIFT matches and a bundle adjustment give its rotation and zoom, so the pitch stays still while the picture moves.",
+      "The detector looks at three overlapping tiles per frame, because the players on the far side are tiny.",
+      "Teams, referee and goalkeepers are told apart by shirt colour.",
+      "The ball path is the best route through all candidates, with a speed limit, so a white sock does not become the ball.",
+      "Space control gives every patch of grass to the nearest player. The colours on the pitch show it live.",
+    ],
+    proof: [
+      { k: "Camera motion error", v: "0.41 px", how: "Median reprojection error over 901 keyframes" },
+      { k: "Pitch line error", v: "0.33 m", how: "Median distance between the drawn and the real white lines in 60 random frames" },
+      { k: "Ball positions that are the ball", v: "about 93%", how: "56 of 60 random frames checked by eye" },
+      { k: "Average player height", v: "1.77 m", how: "Never used in the fit, so it is an independent check of the scale" },
+    ],
+    limits: ["The camera sees about 43% of the pitch at a time, so team totals cover only the players in view.", "Players who leave the picture come back with a new ID.", "There is no GPS or labelled ground truth, so these are consistency checks, not benchmark scores."],
+    stack: ["Python", "YOLO26x", "OpenCV", "SciPy", "Kalman filter", "Viterbi path", "FFmpeg"],
+    repo: `${GH}/artis-soccer-demo`,
+    stages: [
+      { t: "Solve the camera", d: "Four numbers per keyframe: three for rotation, one for zoom." },
+      { t: "Find the pitch", d: "The white lines fix where the camera stands. Every pixel now has a place in metres." },
+      { t: "Detect and sort", d: "People and ball candidates per tile, then team by shirt colour." },
+      { t: "Track in metres", d: "A Kalman filter per player with smoothing in both directions." },
+      { t: "Read the match", d: "Speed, distance, possession, passes, team shape and space control." },
+    ],
+  },
+  {
+    slug: "taekwondo-analytics",
+    title: "Taekwondo match analytics",
+    group: "vision",
+    kind: "Client demo",
+    when: "Dec 2026",
+    lead: "A match clip goes in. Skeletons, joint angles, kicks and a finished highlight reel come out.",
+    brief: "Two athletes who hide behind each other, kick faster than the camera can see, and must never be mixed up. The pipeline follows blue and red through the whole clip, measures knees, hips and elbows, finds the kicks and reads the score from the broadcast board. The fight on this page is a studio recording, so no real match is shown here.",
+    facts: ["One command from clip to finished video", "Kicks found by a rule on joints, no training", "Score read from the broadcast board"],
+    points: [
+      "Identity is one best path through the whole clip, scored on helmet and chest colour. An athlete can disappear behind the other for 1.5 seconds and still be the same person.",
+      "When the pose model loses someone but the helmet is still visible, the coloured blob keeps the track alive.",
+      "A kick is an ankle that rises, a knee that straightens and a foot that ends up near the opponent. Bouncing and stepping stay below that.",
+      "Floor positions come from the foot that is really on the floor. A raised foot would throw the athlete across the map.",
+      "I tried a second, enlarged pose pass. It fixed some hidden frames but pulled kicking legs back to the floor, so it is not in there.",
+    ],
+    limits: ["It needs a camera that does not move.", "Foot speeds are lower bounds, because motion toward the camera is shortened.", "It is for coaching, not for scoring."],
+    stack: ["Python", "YOLO26x-pose", "EasyOCR", "OpenCV", "Kalman smoother", "FFmpeg"],
+    repo: `${GH}/taekwondo-demo`,
+    stages: [
+      { t: "Mark the mat", d: "A few clicks on the yellow band, once per camera angle." },
+      { t: "Find everybody", d: "Pose for every person near the mat, with a colour fingerprint." },
+      { t: "Decide who is who", d: "The best path for blue and the best path for red. The referee has no team colour, so never qualifies." },
+      { t: "Measure", d: "Joint angles, floor speed, distance between the athletes and every kick." },
+      { t: "Cut the film", d: "An annotated video, a highlight reel, a report and a clip for every score." },
     ],
   },
   {
@@ -199,7 +265,7 @@ export const PROJECTS: Project[] = [
     ],
     stack: ["RF-DETR", "YOLO", "FFDNet", "DocTR", "Tesseract", "PyTorch"],
     note: "Client work, no public repo",
-    scene: "docs",
+    gl: "pages",
     stages: [
       { t: "Annotate", d: "Client PDFs are annotated for field geometry, type and role to build the training set." },
       { t: "Old pipeline", d: "YOLO, FFDNet and a geometry classifier in a chain: precision 0.9394 and recall 0.7875." },
@@ -224,7 +290,6 @@ export const PROJECTS: Project[] = [
     ],
     stack: ["PyTorch", "BLIP-2 T5-XL", "LLaVA-Mini", "CLIP", "DeepfakeJudge", "Flask"],
     note: "Supervised by Dr. Waqas Sultani, ITU",
-    scene: "face",
     stages: [
       { t: "Benchmark", d: "SBI, AltFreezing and Face Warping Detection on FaceForensics++, Celeb-DF-v2 and HiDF fall to near-chance on high-quality fakes." },
       { t: "Detect", d: "A fine-tuned CLIP encoder with a Dual-DB router improves accuracy on real frames." },
@@ -248,7 +313,6 @@ export const PROJECTS: Project[] = [
     ],
     stack: ["DINOv2", "PyTorch", "Real-ESRGAN"],
     note: "Client work, no public repo",
-    scene: "grains",
     stages: [
       { t: "Crop", d: "Each grain is cropped from the image." },
       { t: "Features", d: "DINOv2-B gives multi-block CLS and mean-pooled features." },
@@ -271,11 +335,11 @@ export const PROJECTS: Project[] = [
     ],
     stack: ["YOLO11", "RT-DETR", "ByteTrack", "OpenCV"],
     repo: `${GH}/Footfall-counter-Yolo`,
-    scene: "footfall",
+    gl: "gate",
     stages: [
       { t: "Detect", d: "YOLO11 or RT-DETR finds people in each frame." },
       { t: "Track", d: "ByteTrack keeps one ID per person across frames." },
-      { t: "Cross the line", d: "The counting line can sit at any angle. Drag its ends here, the real tool uses a click to draw it." },
+      { t: "Cross the line", d: "The counting line can sit at any angle. In the tool you draw it with two clicks." },
       { t: "Tally", d: "Entries and exits are counted apart. It runs on CPU." },
     ],
   },
@@ -341,7 +405,7 @@ export const PROJECTS: Project[] = [
     ],
     stack: ["MediaPipe", "Whisper", "Resemblyzer", "LLM tool calling", "Python"],
     repo: `${GH}/GestVox`,
-    scene: "hand",
+    gl: "hand",
     stages: [
       { t: "Track", d: "MediaPipe tracks 21 hand landmarks." },
       { t: "Gestures", d: "More than a dozen gestures drive the cursor, clicks, drag, scroll and media keys." },
@@ -580,3 +644,4 @@ export const PROJECTS: Project[] = [
     ],
   },
 ];
+

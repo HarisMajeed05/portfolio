@@ -1,0 +1,41 @@
+---
+// The four glove checks I measured on the box on 20 December. Same person, same camera feed.
+const SETUPS = [
+  { id: "mix2", t: "Two small models, the big one every second sample", s: 0.78, late: 0, old: 94.6, dark: 79 },
+  { id: "mix1", t: "Two small models, both every sample", s: 1.05, late: 3, old: 94.8, dark: 91 },
+  { id: "c160", t: "MobileCLIP alone, 160 px crops", s: 0.93, late: 0, old: 94.6, dark: 100 },
+  { id: "c128", t: "MobileCLIP alone, 128 px crops", s: 0.81, late: 0, old: 94.5, dark: 100, mine: true },
+];
+const TURNS = [
+  { t: "Find the person", every: 1 }, { t: "Gloves, one hand at a time", every: 1 }, { t: "Sleeves, by colour", every: 1 }, { t: "Cap", every: 2 }, { t: "Hand washing", every: 4, from: 1 },
+];
+---
+<section class="wrap part boxlab">
+  <h2 data-head>Which one would you ship?</h2><div>
+  <p class="boxlab__lead">The box has one second to answer before the next picture arrives. I measured four ways to check the gloves on it. Pick one.</p>
+  <div class="boxlab__opts" role="group" aria-label="Glove check">
+    {SETUPS.map((x) => (
+      <button type="button" aria-pressed="false" data-setup data-s={x.s} data-late={x.late} data-dark={x.dark} data-old={x.old} data-mine={x.mine ? "1" : undefined}>
+        <b>{x.t}</b>
+        <span class="bar" style={`--s:${x.s}`} data-over={x.s > 1 ? "1" : undefined}><i></i></span>
+        <span class="meta"><span>{x.s.toFixed(2)} s per picture</span><span>{x.late ? `${x.late} pictures late` : "none late"}</span><span>{x.old}% on my kitchen videos</span><span>{x.dark}% with black gloves in a dim room</span></span>
+      </button>
+    ))}
+  </div>
+  <p class="boxlab__say" aria-live="polite" data-verdict>The white line is the one second limit.</p>
+  <h3>Eight seconds on the box</h3>
+  <p>The heavy checks take turns, so no single second carries everything.</p>
+  <div class="turns" role="img" aria-label="Person, gloves and sleeves run every second, the cap check every two seconds, hand washing every four.">
+    {TURNS.map((r) => <div><span>{r.t}</span>{Array.from({ length: 8 }, (_, i) => <i data-on={(i - (r.from ?? 0)) % r.every === 0 && i >= (r.from ?? 0) ? "1" : undefined}></i>)}</div>)}
+  </div>
+</div></section>
+<script>
+  const say = document.querySelector<HTMLElement>("[data-verdict]"), all = [...document.querySelectorAll<HTMLButtonElement>("[data-setup]")];
+  all.forEach((b) => b.addEventListener("click", () => {
+    all.forEach((o) => o.setAttribute("aria-pressed", String(o === b))); const s = +b.dataset.s!, late = +b.dataset.late!, dark = +b.dataset.dark!;
+    say!.textContent = b.dataset.mine ? "That is the one I shipped. It gives up 0.3 points on my old videos, and in return it sees black gloves and leaves time for hand washing."
+      : late ? "Best on my videos, but it runs past the second and pictures come late. In a live kitchen that is worse than losing 0.3 points."
+      : dark < 90 ? "Fast, and it looked fine until I put on black gloves in a dim room. The second model had only ever seen blue and white ones."
+      : "A good answer. It costs 0.12 s more than the smaller crops for 0.1 points, and I wanted that time for the hand washing check.";
+  }));
+</script>

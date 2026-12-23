@@ -10,7 +10,7 @@ type Packet = { a: number; b: number; k: number; label: string };
 const make: Factory = (ctx) => {
   const c = create2d(ctx);
   const g = c.g;
-  const cols = [ctx.col.sigHex, "#ff8a5c", "#8bb4ff"];
+  const cols = [ctx.col.sigHex, "#ff4d5e", "#ffb45c"];
   const names = ["you", "maya", "dev"];
   let shapes: Shape[] = [];
   let nextId = 1;
@@ -87,13 +87,13 @@ const make: Factory = (ctx) => {
       c.clear();
 
       // the board surface with a dot grid
-      g.fillStyle = "rgba(255,255,255,0.025)";
+      g.fillStyle = "rgba(28,17,48,0.8)";
       c.rr(B.x, B.y, B.w, B.h, 10);
       g.fill();
       g.save();
       c.rr(B.x, B.y, B.w, B.h, 10);
       g.clip();
-      g.fillStyle = "rgba(230,233,231,0.12)";
+      g.fillStyle = "rgba(255,247,239,0.12)";
       for (let x = B.x + 14; x < B.x + B.w; x += 22) for (let y = B.y + 14; y < B.y + B.h; y += 22) g.fillRect(x, y, 1.4, 1.4);
 
       const P = (nx: number, ny: number) => [B.x + nx * B.w, B.y + ny * B.h];
@@ -195,7 +195,7 @@ const make: Factory = (ctx) => {
           g.fillStyle = rgba(col, 0.9);
           c.rr(x, y, w, h, 3);
           g.fill();
-          g.fillStyle = "rgba(0,0,0,0.35)";
+          g.fillStyle = "rgba(255,247,239,0.14)";
           for (let k = 0; k < 3; k++) g.fillRect(x + 10, y + 16 + k * 12, w - 20 - k * 14, 3);
         } else if (s.pts) {
           g.beginPath();
@@ -241,14 +241,14 @@ const make: Factory = (ctx) => {
         g.lineTo(x + 5, y + 11);
         g.closePath();
         g.fill();
-        c.tag(name, x + 10, y + 24, col, "#06120e");
+        c.tag(name, x + 10, y + 24, col, "#13082a");
       };
       for (const b of bots) {
         const [x, y] = P(b.x, b.y);
         cursor(x, y, b.col, b.name);
       }
       if (inside && p.inside) cursor(p.x, p.y, cols[0], "you");
-      if (stage >= 1 && shapes.length < 5 && !p.down && !stroke) c.text("press and drag here to draw", B.x + B.w / 2, B.y + B.h - 14, { mono: true, size: 10, color: "#7f8a86", align: "center" });
+      if (stage >= 1 && shapes.length < 5 && !p.down && !stroke) c.text("press and drag here to draw", B.x + B.w / 2, B.y + B.h - 14, { mono: true, size: 10, color: "#b9a9c9", align: "center" });
       g.restore();
 
       // the wire: three clients and the server
@@ -259,7 +259,7 @@ const make: Factory = (ctx) => {
         { x: ctx.w - 90, y: B.sy + B.sh * 0.76 },
         { x: ctx.w / 2, y: cy },
       ];
-      g.strokeStyle = "rgba(230,233,231,0.18)";
+      g.strokeStyle = "rgba(255,247,239,0.18)";
       g.lineWidth = 1;
       for (const o of [0, 1, 2]) {
         g.beginPath();
@@ -269,12 +269,12 @@ const make: Factory = (ctx) => {
       }
       nodes.forEach((n, i) => {
         const w = i === 3 ? 124 : 56;
-        g.fillStyle = "#0b0e0f";
+        g.fillStyle = "#13082a";
         c.rr(n.x - w / 2, n.y - 13, w, 26, 6);
         g.fill();
         g.strokeStyle = i === 3 ? ctx.col.sigHex : cols[i];
         g.stroke();
-        c.text(i === 3 ? "FastAPI /ws" : names[i], n.x, n.y + 4, { mono: true, size: 10, align: "center", color: i === 3 ? "#e6e9e7" : cols[i] });
+        c.text(i === 3 ? "FastAPI /ws" : names[i], n.x, n.y + 4, { mono: true, size: 10, align: "center", color: i === 3 ? "#f3efe8" : cols[i] });
       });
       for (let i = packets.length - 1; i >= 0; i--) {
         const pk = packets[i];
@@ -285,7 +285,7 @@ const make: Factory = (ctx) => {
         }
         if (pk.k < 0) continue;
         const A = nodes[pk.a], Bn = nodes[pk.b];
-        g.fillStyle = pk.a === 3 ? "#e6e9e7" : cols[pk.a];
+        g.fillStyle = pk.a === 3 ? "#f3efe8" : cols[pk.a];
         g.beginPath();
         g.arc(lerp(A.x, Bn.x, pk.k), lerp(A.y, Bn.y, pk.k), 3.2, 0, 7);
         g.fill();

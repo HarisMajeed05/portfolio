@@ -1,163 +1,34 @@
-// Legal AI chatbot: document chunks live in an embedding space, a question is embedded, FAISS-style nearest search
-// picks the chunks, the answer streams with its sources. Ask outside the documents and it says so instead of inventing sources.
+// Legal AI chatbot: a question is compared with every piece of every document, the closest pieces answer it.
 // The documents and answers are samples written for this demo.
-import { createStage } from "../gl3d";
+import { create2d, ease, hash } from "../c2d";
 import type { Factory } from "../mount";
-import { hash } from "../c2d";
-
-const DOCS = [
-  { n: "lease.pdf", c: [-2.6, 0.4, 0.6] },
-  { n: "nda.pdf", c: [-0.9, 1.4, -2.4] },
-  { n: "employment.pdf", c: [2.3, 0.2, -1.4] },
-  { n: "invoice_policy.pdf", c: [2.5, 1.3, 1.7] },
-  { n: "vendor_terms.pdf", c: [-0.4, -0.7, 2.7] },
-];
+const DOCS = ["lease.pdf", "nda.pdf", "employment.pdf", "invoices.pdf", "vendors.pdf"], PER = 24;
 const Q = [
-  { q: "How much notice does the lease require?", doc: 0, a: "The lease requires 60 days written notice before ending the tenancy.", pages: ["p.4", "p.9"] },
-  { q: "How long does the NDA last?", doc: 1, a: "The confidentiality duty lasts three years after the agreement ends.", pages: ["p.2", "p.6"] },
-  { q: "When are invoices due?", doc: 3, a: "Invoices are due 30 days from receipt, late fees start after day 45.", pages: ["p.1", "p.3"] },
+  { q: "How much notice does the lease require?", doc: 0, a: "60 days written notice before the tenancy ends.", from: "lease.pdf, pages 4 and 9" },
+  { q: "How long does the NDA last?", doc: 1, a: "Three years after the agreement ends.", from: "nda.pdf, pages 2 and 6" },
+  { q: "When are invoices due?", doc: 3, a: "30 days from receipt. Late fees start after day 45.", from: "invoices.pdf, pages 1 and 3" },
+  { q: "Who won the 2018 football world cup?", doc: -1, a: "France. This is general knowledge, not from your documents.", from: "No source in your files" },
 ];
-const PER = 90;
-const N = DOCS.length * PER;
-const OUT = { q: "Who won the 2018 football world cup?", a: "France won it. This is general knowledge, not from your documents." };
-
 const make: Factory = (ctx) => {
-  const st = createStage(ctx);
-  st.cam.dist = 11.5;
-  st.goal.dist = 11.5;
-  st.goal.pitch = 0.3;
-  st.cam.ty = 0.4;
-  const pts = st.points(N, 3.3);
-  const hi = st.points(8, 8);
-  const sheets = DOCS.map((d) => {
-    const m = st.lit(st.geo.box(0.9, 1.2, 0.03), { color: [0.85, 0.88, 0.86], rim: 0.4, opacity: 0.92 });
-    m.position.set(d.c[0], d.c[1] + 1.5, d.c[2]);
-    return m;
-  });
-  const P: number[][] = [];
-  for (let d = 0; d < DOCS.length; d++)
-    for (let i = 0; i < PER; i++) {
-      const gs = () => Math.sqrt(-2 * Math.log(hash(d * 999 + i * 3 + Math.random() * 0 + 1) + 1e-6)) * Math.cos(6.283 * hash(d * 77 + i * 5 + 2));
-      P.push([DOCS[d].c[0] + gs() * 0.55, DOCS[d].c[1] + (hash(d * 31 + i) - 0.5) * 1.3, DOCS[d].c[2] + (hash(d * 17 + i * 3) - 0.5) * 1.7]);
-    }
-  P.forEach((p, i) => pts.pos.set(p, i * 3));
-  const lines = st.lines(40, { color: ctx.col.sig, opacity: 0.9 });
-  const sheetLines = st.lines(400, { color: [0.6, 0.66, 0.64], opacity: 0.12 });
-
-  let qi = 0, outside = false;
-  let stage = 0, t0 = 0, time = 0;
-  const query = [0, 0, 0];
-  let top: { i: number; d: number }[] = [];
-  const typed = (s: string, k: number) => s.slice(0, Math.floor(Math.min(1, Math.max(0, k)) * s.length));
-
-  const target = () => (outside ? [0.2, 3.6, 0.2] : [DOCS[Q[qi].doc].c[0] + 0.1, DOCS[Q[qi].doc].c[1] + 0.2, DOCS[Q[qi].doc].c[2] + 0.1]);
-  const search = () => {
-    const t = target();
-    top = P.map((p, i) => ({ i, d: Math.hypot(p[0] - t[0], p[1] - t[1], p[2] - t[2]) })).sort((a, b) => a.d - b.d).slice(0, 5);
-  };
-  search();
-  ctx.action("ask", "Ask the next question", () => {
-    qi = (qi + 1) % Q.length;
-    outside = false;
-    t0 = time;
-    search();
-    ctx.log(`Q: ${Q[qi].q}`);
-  });
-  ctx.action("out", "Ask outside the documents", (on) => {
-    outside = on;
-    t0 = time;
-    search();
-    ctx.log(on ? `Q: ${OUT.q}` : `Q: ${Q[qi].q}`);
-  }, true);
-
+  const c = create2d(ctx), g = c.g; let stage = 0, qi = 0, t0 = 0, now = 0;
+  ctx.action("ask", "Ask the next question", () => { qi = (qi + 1) % Q.length; ctx.go(1); });
   return {
-    dwell: 10,
-    resize: () => st.resize(),
-    stage(i) {
-      stage = i;
-      t0 = time;
-      ctx.log(["documents are split into chunks, OCR for scans", "FAISS finds the chunks closest to the question", "a Groq-hosted LLM streams the reply", "sources are listed, origin is stated"][i]);
-    },
-    update(dt, t) {
-      time = t;
-      const lt = t - t0;
-      const tg = target();
-      const fly = stage === 0 ? 0 : Math.min(1, lt / 1.4);
-      const e = 1 - Math.pow(1 - fly, 3);
-      query[0] = 6 + (tg[0] - 6) * e;
-      query[1] = 3 + (tg[1] - 3) * e;
-      query[2] = 5 + (tg[2] - 5) * e;
-
-      // chunks appear document by document during ingest
-      const ingest = stage === 0 ? Math.min(N, Math.floor(lt * 45)) : N;
-      pts.range(ingest);
-      const topSet = new Set(top.map((o) => o.i));
-      for (let i = 0; i < N; i++) {
-        const d = Math.floor(i / PER);
-        const isTop = stage >= 1 && topSet.has(i);
-        const mine = !outside && d === Q[qi].doc && stage >= 1;
-        const a = isTop ? 1 : mine ? 0.65 : 0.38;
-        const c = isTop || mine ? ctx.col.sig : [0.75, 0.8, 0.78];
-        pts.col[i * 3] = c[0] * a;
-        pts.col[i * 3 + 1] = c[1] * a;
-        pts.col[i * 3 + 2] = c[2] * a;
-      }
-      pts.push();
-      // the query point and the five chunks it picked, drawn larger
-      hi.range(stage >= 1 ? 6 : 0);
-      hi.pos.set(query, 0);
-      hi.col.set([1, 1, 1], 0);
-      top.forEach((o, k) => {
-        hi.pos.set(P[o.i], (k + 1) * 3);
-        hi.col.set(outside ? ctx.col.warn : ctx.col.sig, (k + 1) * 3);
-      });
-      hi.push();
-      lines.clear();
-      if (stage >= 1) top.forEach((o) => lines.seg(query[0], query[1], query[2], P[o.i][0], P[o.i][1], P[o.i][2], outside ? ctx.col.warn : ctx.col.sig));
-      lines.flush();
-      sheetLines.clear();
+    dwell: 6, resize: () => c.resize(), stage(i) { stage = i; t0 = now; },
+    update(_dt, t) {
+      now = t; c.clear(); const w = Math.min(ctx.w - 40, 760), x0 = (ctx.w - w) / 2, cw = w / DOCS.length, q = Q[qi], k = ease((t - t0) / 1.2), top = Math.max(90, ctx.h * 0.12), hits: number[][] = [];
       DOCS.forEach((d, i) => {
-        sheets[i].rotation.y = Math.sin(t * 0.5 + i) * 0.2;
-        sheets[i].position.y = d.c[1] + 1.6 + Math.sin(t * 0.8 + i) * 0.05;
-        for (let k = 0; k < PER; k += 3) sheetLines.seg(d.c[0], d.c[1] + 1.5, d.c[2], P[i * PER + k][0], P[i * PER + k][1], P[i * PER + k][2]);
-      });
-      if (stage === 0) sheetLines.flush();
-      else {
-        sheetLines.clear();
-        sheetLines.flush();
-      }
-      st.render(dt, t);
-
-      DOCS.forEach((d, i) => {
-        const p = st.project(d.c[0], d.c[1] + 2.4, d.c[2]);
-        if (p.ok && (stage > 0 || lt > i * 0.9)) ctx.label(`d${i}`, p.x - 30, p.y - 4, d.n, !outside && stage >= 1 && Q[qi].doc === i ? "lbl--sig" : "lbl--dim");
-      });
-      const qp = st.project(query[0], query[1], query[2]);
-      if (stage >= 1 && qp.ok) {
-        ctx.label("q", qp.x + 12, qp.y - 28, outside ? OUT.q : Q[qi].q, "");
-        if (stage === 2 || stage === 3) {
-          const a = outside ? OUT.a : Q[qi].a;
-          ctx.label("a", qp.x + 12, qp.y - 6, typed(a, (lt - 0.3) / 2.2), "lbl--note");
+        const x = x0 + i * cw + 8, W = cw - 16; c.text(ctx.w < 560 ? d.replace(".pdf", "").replace("employment", "job") : d, x, top - 12, { size: ctx.w < 560 ? 12 : 15, weight: 700 }); g.fillStyle = "#13082a"; c.rr(x, top, W, 190, 6); g.fill();
+        for (let j = 0; j < PER; j++) {
+          const on = stage > 0 && i === q.doc && (j === 5 || j === 14 || j === 15), show = stage > 0 ? 1 : ease((t - t0) * 1.6 - j * 0.07 - i * 0.12), y = top + 14 + j * 7.1; if (on) hits.push([x + W / 2, y]);
+          g.globalAlpha = show; g.fillStyle = on ? "#ff4d5e" : "rgba(255,247,239,0.2)"; g.fillRect(x + 10, y, (W - 20) * (0.55 + 0.45 * hash(i * 31 + j)), on ? 5 : 3); g.globalAlpha = 1;
         }
-      }
-      if (stage === 3 && lt > 1.8 && qp.ok) {
-        if (outside) ctx.label("src", qp.x + 12, qp.y + 70, "no source: general knowledge", "lbl--warn");
-        else
-          top.slice(0, 2).forEach((o, k) => {
-            const p = st.project(P[o.i][0], P[o.i][1], P[o.i][2]);
-            if (p.ok) ctx.label(`s${k}`, p.x + 8, p.y - 8, `[${k + 1}] ${DOCS[Math.floor(o.i / PER)].n} ${Q[qi].pages[k]}`, "lbl--sig");
-          });
-      }
-
-      ctx.read("ch", "Chunks indexed", String(ingest), (ingest / N) * 100);
-      if (stage >= 1) {
-        ctx.read("k", "Top-k", "5");
-        ctx.read("ds", "Nearest distance", top[0].d.toFixed(2), Math.max(0, 100 - top[0].d * 22), outside);
-      }
-      if (stage >= 2) ctx.read("sc", "Scope", "one project's documents");
-      if (stage === 3) ctx.read("or", "Answer origin", outside ? "general knowledge" : "your documents", undefined, outside);
+      });
+      const qy = top + 250; g.fillStyle = "#ff9a3c"; c.rr(x0, qy, w, 46, 10); g.fill(); c.text(stage === 0 ? (ctx.w < 560 ? "Pages become short pieces" : "Every page becomes short pieces the search can compare") : q.q, x0 + 18, qy + 29, { size: ctx.w < 560 ? 14 : 18, weight: 700, color: "#13082a" });
+      if (stage > 0) hits.forEach((h) => { g.strokeStyle = "#ff4d5e"; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0 + w / 2, qy); g.bezierCurveTo(x0 + w / 2, qy - 40 * k, h[0], qy - 20, h[0] + 0, qy + (h[1] + 4 - qy) * k); g.stroke(); });
+      if (stage > 1) { c.text(q.a.slice(0, Math.floor(q.a.length * Math.min(1, (t - t0) / 1.4) + (stage > 2 ? 99 : 0))), x0 + 4, qy + 84, { size: ctx.w < 560 ? 14 : 19 }); }
+      if (stage > 2) { g.globalAlpha = k; g.fillStyle = q.doc < 0 ? "#b9a9c9" : "#ffe6a3"; g.font = "700 15px sans-serif"; c.rr(x0, qy + 104, 250, 34, 6); g.fill(); c.text(q.from, x0 + 12, qy + 126, { size: 15, weight: 700, color: "#13082a" }); g.globalAlpha = 1; }
+      ctx.read("p", "Pieces compared", String(DOCS.length * PER)); if (stage > 0) ctx.read("h", "Close enough to use", String(hits.length));
     },
-    dispose: () => st.dispose(),
   };
 };
 export default make;

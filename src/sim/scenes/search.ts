@@ -61,19 +61,19 @@ const make: Factory = (ctx) => {
       // documents
       const dw = wide ? Math.min(300, ctx.w * 0.4) : ctx.w - pad * 2;
       const rh = Math.min(48, (ctx.h - 90) / DOCS.length);
-      c.text("documents", pad, 28, { mono: true, size: 10, color: "#7f8a86" });
+      c.text("documents", pad, 28, { mono: true, size: 10, color: "#b9a9c9" });
       DOCS.forEach((d, i) => {
         const y = 40 + i * rh;
         const hit = stage >= 3 && hits.includes(i);
         const ex = stage >= 3 && excluded.has(i);
-        g.fillStyle = hit ? "rgba(95,240,200,0.10)" : "rgba(255,255,255,0.03)";
+        g.fillStyle = hit ? "rgba(255,178,122,0.10)" : "rgba(28,17,48,0.8)";
         c.rr(pad, y, dw, rh - 6, 7);
         g.fill();
-        g.strokeStyle = hit ? ctx.col.sigHex : "rgba(230,233,231,0.14)";
+        g.strokeStyle = hit ? ctx.col.sigHex : "rgba(255,247,239,0.14)";
         g.stroke();
-        c.text(`d${i}`, pad + 10, y + (rh - 6) / 2 + 4, { mono: true, size: 10, color: "#7f8a86" });
+        c.text(`d${i}`, pad + 10, y + (rh - 6) / 2 + 4, { mono: true, size: 10, color: "#b9a9c9" });
         // draw each word so matches can be lit up
-        g.font = `500 ${wide ? 12 : 10.5}px "Instrument Sans Variable", sans-serif`;
+        g.font = `500 ${wide ? 12 : 10.5}px "Zalando Sans Variable", sans-serif`;
         let x = pad + 34;
         words[i].forEach((w, p) => {
           const isTerm = stage >= 2 && q.terms.includes(w);
@@ -83,11 +83,11 @@ const make: Factory = (ctx) => {
             g.fillStyle = rgba(q.nots.includes(w) ? ctx.col.warnHex : ctx.col.sigHex, 0.22);
             g.fillRect(x - 2, y + (rh - 6) / 2 - 9, ww, 18);
           }
-          c.text(w, x, y + (rh - 6) / 2 + 4, { size: wide ? 12 : 10.5, color: ex && q.nots.includes(w) ? ctx.col.warnHex : "#e6e9e7" });
+          c.text(w, x, y + (rh - 6) / 2 + 4, { size: wide ? 12 : 10.5, color: ex && q.nots.includes(w) ? ctx.col.warnHex : "#f3efe8" });
           if (stage === 0 && wide) c.text(String(p), x, y + (rh - 6) / 2 + 16, { mono: true, size: 7.5, color: ctx.col.sigHex });
           x += ww;
         });
-        if (ex) c.tag("excluded", pad + dw - 70, y + 16, ctx.col.warnHex, "#1a0600");
+        if (ex) c.tag("excluded", pad + dw - 70, y + 16, ctx.col.warnHex, "#13082a");
         if (hit) c.tag("match", pad + dw - 52, y + 16, ctx.col.sigHex);
       });
 
@@ -96,7 +96,7 @@ const make: Factory = (ctx) => {
       const ry = wide ? 28 : 40 + DOCS.length * rh + 14;
       const rw = ctx.w - rx - pad;
       if (stage === 0) {
-        c.text("inverted index: word -> (doc, position)", rx, ry, { mono: true, size: 10, color: "#7f8a86" });
+        c.text("inverted index: word -> (doc, position)", rx, ry, { mono: true, size: 10, color: "#b9a9c9" });
         const shown = Math.floor(lt * 5);
         const rows = Math.floor((ctx.h - ry - 20) / 16);
         terms.slice(0, Math.min(shown, rows * (wide ? 2 : 1))).forEach((w, i) => {
@@ -108,8 +108,8 @@ const make: Factory = (ctx) => {
         });
       } else {
         // the query, typed
-        c.text("query", rx, ry, { mono: true, size: 10, color: "#7f8a86" });
-        g.fillStyle = "rgba(255,255,255,0.04)";
+        c.text("query", rx, ry, { mono: true, size: 10, color: "#b9a9c9" });
+        g.fillStyle = "rgba(28,17,48,0.8)";
         c.rr(rx, ry + 10, rw, 34, 8);
         g.fill();
         const typed = QUERIES[qi].slice(0, Math.ceil(clamp(lt / 1.4) * QUERIES[qi].length));
@@ -120,20 +120,20 @@ const make: Factory = (ctx) => {
           let x = rx;
           chips.forEach(([k, v], i) => {
             const a = clamp((lt - 1.4 - i * 0.35) / 0.3);
-            g.font = `500 11px "JetBrains Mono Variable", monospace`;
+            g.font = `500 11px "Zalando Sans Variable", monospace`;
             const w = g.measureText(`${k}  ${v}`).width + 18;
             g.globalAlpha = ease(a);
-            g.fillStyle = k === "EXCLUDE" ? "rgba(255,107,74,0.14)" : "rgba(95,240,200,0.12)";
+            g.fillStyle = k === "EXCLUDE" ? "rgba(255,106,85,0.14)" : "rgba(255,178,122,0.12)";
             c.rr(x, cy, w, 26, 6);
             g.fill();
-            c.text(`${k}  ${v}`, x + 9, cy + 17, { mono: true, size: 11, color: k === "EXCLUDE" ? ctx.col.warnHex : "#e6e9e7" });
+            c.text(`${k}  ${v}`, x + 9, cy + 17, { mono: true, size: 11, color: k === "EXCLUDE" ? ctx.col.warnHex : "#f3efe8" });
             g.globalAlpha = 1;
             x += w + 6;
           });
           cy += 40;
         }
         if (stage >= 2) {
-          c.text("posting lists", rx, cy, { mono: true, size: 10, color: "#7f8a86" });
+          c.text("posting lists", rx, cy, { mono: true, size: 10, color: "#b9a9c9" });
           const uniq = Array.from(new Set(q.terms));
           uniq.forEach((w, i) => {
             const a = clamp((lt - 2.6 - i * 0.4) / 0.4);

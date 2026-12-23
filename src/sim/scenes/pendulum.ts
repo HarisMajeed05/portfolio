@@ -1,8 +1,7 @@
 // Furuta pendulum: a real rotary inverted pendulum, integrated with RK4 from the Lagrangian.
 // The trained SAC policy lives in my repo. Here the same plant is driven by an energy swing-up and an LQR
 // catch, which is the classic controller the RL policy is compared against.
-import { Transform } from "ogl";
-import { createStage } from "../gl3d";
+import { create2d } from "../c2d";
 import type { Factory } from "../mount";
 
 // plant parameters in SI units
@@ -11,7 +10,6 @@ const a1 = JR + M * R * R, a2 = M * L * L, b = M * R * L, c = M * L * L + JP, mg
 // LQR gains for (theta, alpha, dtheta, dalpha), solved offline from the linearised plant
 const K = [-0.7071, -7.2931, -0.5195, -0.9957];
 const TMAX = 0.3;
-const S = 12; // world units per metre
 
 type X = [number, number, number, number]; // theta, alpha (0 = up), dtheta, dalpha
 function deriv(x: X, tau: number): X {
@@ -31,45 +29,13 @@ function rk4(x: X, tau: number, h: number): X {
 const wrap = (a: number) => ((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
 
 const make: Factory = (ctx) => {
-  const st = createStage(ctx);
+  const c2 = create2d(ctx), g = c2.g;
   ctx.keepRead = true;
-  st.cam.dist = 13;
-  st.goal.dist = 13;
-  st.cam.ty = 2.4;
-  st.goal.yaw = 0.8;
-  const mat = { steel: [0.62, 0.68, 0.7] as [number, number, number], dark: [0.16, 0.19, 0.2] as [number, number, number] };
-
-  // floor and bench
-  // a lab bench plate, a cast base with a step, a black motor can and a steel collar
-  const plate = st.lit(st.geo.box(7, 0.12, 5), { color: [0.55, 0.58, 0.6], metal: 1, rough: 0.38, spec: 0.7, rim: 0.05, cast: false });
-  plate.position.y = -0.06;
-  const base = st.lit(st.geo.lathe([[0.001, 0], [1.35, 0], [1.35, 0.14], [1.2, 0.2], [1.1, 0.5], [0.001, 0.5]], 48), { color: [0.12, 0.13, 0.14], metal: 0.6, rough: 0.38, spec: 0.6, rim: 0.1 });
-  const motor = st.lit(st.geo.lathe([[0.001, 0.5], [0.6, 0.5], [0.6, 1.35], [0.52, 1.4], [0.001, 1.4]], 40), { color: [0.07, 0.08, 0.09], metal: 0.5, rough: 0.3, spec: 0.8, rim: 0.1 });
-  const collar = st.lit(st.geo.cyl(0.4, 0.4, 0.14, 36), { color: [0.78, 0.8, 0.82], metal: 1, rough: 0.2, spec: 0.9, rim: 0.05 });
-  collar.position.y = 1.45;
-  st.blob(2.6, 0.55);
-
-  // the arm turns about the vertical axis, the pendulum turns about the arm
-  const armPivot = new Transform();
-  armPivot.setParent(st.scene);
-  const arm = st.lit(st.geo.box(R * S, 0.2, 0.24), { color: [0.82, 0.84, 0.86], metal: 1, rough: 0.28, spec: 0.9, rim: 0.05 }, armPivot);
-  arm.position.set((R * S) / 2, 0, 0);
-  const hub = st.lit(st.geo.cyl(0.3, 0.3, 0.36, 32), { color: [0.1, 0.11, 0.12], metal: 0.6, rough: 0.3, spec: 0.8, rim: 0.1 }, armPivot);
-  const joint = st.lit(st.geo.sphere(0.2, 24), { color: [0.1, 0.11, 0.12], metal: 0.6, rough: 0.3, spec: 0.8, rim: 0.1 }, armPivot);
-  joint.position.set(R * S, 0, 0);
-  const pend = new Transform();
-  pend.setParent(armPivot);
-  pend.position.set(R * S, 0, 0);
-  const rod = st.lit(st.geo.cyl(0.07, 0.07, 0.25 * S, 12), { color: [0.9, 0.92, 0.94], metal: 1, rough: 0.18, spec: 1, rim: 0.05 }, pend);
-  rod.position.y = (0.25 * S) / 2 - 0.2;
-  const bob = st.lit(st.geo.sphere(0.24, 20), { color: ctx.col.sig, emis: [0.04, 0.1, 0.08], metal: 0.3, rough: 0.12, spec: 1, rim: 0.2 }, pend);
-  bob.position.y = 0.25 * S - 0.2;
-  armPivot.position.y = 1.5;
-  st.accent.push(rod, bob);
-  const bobLight = st.u(bob);
-  const trail = st.lines(120, { color: ctx.col.sig, opacity: 0.8 });
   const tr: number[][] = [];
-
+  // a plain camera: metres in, pixels out
+  const pt = (X: number, Y: number, Z: number) => { const a = 0.6, e = 0.36, k = Math.min(ctx.w, ctx.h * 0.95) * 1.5; const u = X * Math.cos(a) - Z * Math.sin(a), d = X * Math.sin(a) + Z * Math.cos(a), f = 1.35 / (1.35 - d); return [ctx.w / 2 + u * k * f, ctx.h * 0.52 - (Y * Math.cos(e) - d * Math.sin(e)) * k * f, f] as const; };
+  const line = (A: readonly number[], B: readonly number[], w: number, col: string) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); };
+  const ring = (r: number, y: number, col: string) => { g.fillStyle = col; g.beginPath(); for (let i = 0; i <= 48; i++) { const q = pt(Math.cos(i * 0.131) * r, y, Math.sin(i * 0.131) * r); i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); } g.fill(); };
   let x: X = [0, Math.PI + 0.03, 0, 0];
   let mode: "off" | "swing" | "bal" = "off";
   let push = 0;
@@ -106,7 +72,7 @@ const make: Factory = (ctx) => {
       if (i === 2) ctx.log("random pushes every ~3 s");
       if (i === 3) ctx.log("policy.h: dependency-free C, one function call");
     },
-    resize: () => st.resize(),
+    resize: () => c2.resize(),
     update(dt, t) {
       // physics runs at a fixed step, a bit under real time so the swing-up is easy to follow
       acc += Math.min(dt, 0.05) * 0.8;
@@ -141,33 +107,18 @@ const make: Factory = (ctx) => {
       }
       if (stage === 0 && Math.abs(x[3]) < 0.02 && Math.random() < dt * 0.4) x[3] += (Math.random() - 0.5) * 1.5;
 
-      armPivot.rotation.y = x[0];
-      pend.rotation.x = -x[1];
-      const al = wrap(x[1]);
-      bobLight.uEmis.value = mode === "bal" ? [0.12, 0.3, 0.25] : [0.03, 0.06, 0.05];
-
-      // a short trail behind the bob
-      const lb = 0.25 * S - 0.2;
-      const bw = [R * S * Math.cos(x[0]) - Math.sin(x[1]) * Math.sin(x[0]) * lb, 1.5 + Math.cos(x[1]) * lb, -R * S * Math.sin(x[0]) - Math.sin(x[1]) * Math.cos(x[0]) * lb];
-      tr.push(bw);
-      if (tr.length > 60) tr.shift();
-      trail.clear();
-      for (let i = 1; i < tr.length; i++) trail.seg(tr[i - 1][0], tr[i - 1][1], tr[i - 1][2], tr[i][0], tr[i][1], tr[i][2]);
-      trail.flush();
-
-      st.render(dt, t, false);
-      const p = st.project(bw[0], bw[1] + 0.5, bw[2]);
-      if (p.ok) ctx.label("a", p.x + 10, p.y - 10, `alpha ${((al * 180) / Math.PI).toFixed(1)} deg`, mode === "bal" ? "lbl--sig" : "");
-      const q = st.project(R * S * Math.cos(x[0]), 1.9, -R * S * Math.sin(x[0]));
-      if (q.ok) ctx.label("th", q.x + 8, q.y - 22, `theta ${((x[0] * 180) / Math.PI).toFixed(0)} deg`, "lbl--dim");
-
+      const al = wrap(x[1]), LEN = 0.24, jx = R * Math.cos(x[0]), jz = -R * Math.sin(x[0]), s1 = Math.sin(x[1]) * LEN;
+      const bw = [jx - s1 * Math.sin(x[0]), Math.cos(x[1]) * LEN, jz - s1 * Math.cos(x[0])]; tr.push(bw); if (tr.length > 70) tr.shift();
+      c2.clear(); ring(0.3, -0.3, "rgba(255,247,239,0.08)"); ring(0.12, -0.3, "#efe6f2"); for (let i = 0; i <= 60; i++) ring(0.055, -0.28 + i * 0.0044, i === 60 ? "#a81c86" : "#f3efe8");
+      for (let i = 1; i < tr.length; i++) { g.globalAlpha = (i / tr.length) * 0.5; line(pt(tr[i - 1][0], tr[i - 1][1], tr[i - 1][2]), pt(tr[i][0], tr[i][1], tr[i][2]), 5, "#ff4d5e"); } g.globalAlpha = 1;
+      const hub = pt(0, 0, 0), jt = pt(jx, 0, jz), bp = pt(bw[0], bw[1], bw[2]), rod = () => { line(jt, bp, 7, "#f0b429"); g.fillStyle = mode === "bal" ? "#ffe6a3" : "#ff4d5e"; g.beginPath(); g.arc(bp[0], bp[1], 17 * bp[2], 0, 7); g.fill(); }, arm = () => { line(hub, jt, 16, "#ff9a3c"); g.fillStyle = "#f3efe8"; for (const q of [hub, jt]) { g.beginPath(); g.arc(q[0], q[1], 12 * q[2], 0, 7); g.fill(); } };
+      if (jt[2] > hub[2]) { arm(); rod(); } else { rod(); arm(); }
       ctx.read("mode", "Controller", mode === "off" ? "off" : mode === "swing" ? "swing-up" : "balance", undefined, false);
       ctx.read("al", "Pendulum angle", `${((al * 180) / Math.PI).toFixed(1)} deg`, 100 - (Math.abs(al) / Math.PI) * 100, Math.abs(al) > 0.5);
       ctx.read("tau", "Motor torque", `${tau.toFixed(3)} Nm`, (Math.abs(tau) / TMAX) * 100, Math.abs(tau) >= TMAX * 0.98);
       ctx.read("up", "Time upright", mode === "bal" ? `${(t - lastCatch).toFixed(1)} s` : "0.0 s", undefined);
       ctx.spark("sa", "alpha", al, -Math.PI, Math.PI);
     },
-    dispose: () => st.dispose(),
   };
 };
 export default make;
