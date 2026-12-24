@@ -73,7 +73,7 @@ const make: Factory = (ctx) => {
         g.stroke();
         c.text(`d${i}`, pad + 10, y + (rh - 6) / 2 + 4, { mono: true, size: 10, color: "#b9a9c9" });
         // draw each word so matches can be lit up
-        g.font = `500 ${wide ? 12 : 10.5}px "Zalando Sans Variable", sans-serif`;
+        g.font = `500 ${wide ? 12 : 10.5}px "Familjen Grotesk Variable", sans-serif`;
         let x = pad + 34;
         words[i].forEach((w, p) => {
           const isTerm = stage >= 2 && q.terms.includes(w);
@@ -120,7 +120,7 @@ const make: Factory = (ctx) => {
           let x = rx;
           chips.forEach(([k, v], i) => {
             const a = clamp((lt - 1.4 - i * 0.35) / 0.3);
-            g.font = `500 11px "Zalando Sans Variable", monospace`;
+            g.font = `500 11px "Familjen Grotesk Variable", monospace`;
             const w = g.measureText(`${k}  ${v}`).width + 18;
             g.globalAlpha = ease(a);
             g.fillStyle = k === "EXCLUDE" ? "rgba(255,106,85,0.14)" : "rgba(255,178,122,0.12)";

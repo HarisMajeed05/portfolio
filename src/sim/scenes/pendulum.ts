@@ -11,7 +11,7 @@ const a1 = JR + M * R * R, a2 = M * L * L, b = M * R * L, c = M * L * L + JP, mg
 const K = [-0.7071, -7.2931, -0.5195, -0.9957];
 const TMAX = 0.3;
 
-type X = [number, number, number, number]; // theta, alpha (0 = up), dtheta, dalpha
+export type X = [number, number, number, number]; // theta, alpha (0 = up), dtheta, dalpha
 function deriv(x: X, tau: number): X {
   const [, al, w, be] = x;
   const s = Math.sin(al), co = Math.cos(al);
@@ -27,6 +27,12 @@ function rk4(x: X, tau: number, h: number): X {
   return [0, 1, 2, 3].map((i) => x[i] + (h / 6) * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i])) as X;
 }
 const wrap = (a: number) => ((((a + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
+
+/** one step of the plant with the swing-up and the catch. The 3D model on the project page uses the same physics */
+export function plant(x: X, mode: "swing" | "bal", h = 1 / 250): { x: X; mode: "swing" | "bal" } {
+  const al = wrap(x[1]); let tau: number; if (mode === "swing") { const E = 0.5 * c * x[3] * x[3] + mgl * (Math.cos(x[1]) - 1); tau = 35 * E * Math.sign(x[3] * Math.cos(x[1]) + 1e-9) - 0.5 * x[0] - 0.1 * x[2]; if (Math.abs(al) < 0.4 && Math.abs(E) < 0.03 && Math.abs(x[0]) < 2.5) mode = "bal"; } else { tau = -(K[0] * x[0] + K[1] * al + K[2] * x[2] + K[3] * x[3]); if (Math.abs(al) > 1) mode = "swing"; }
+  return { x: rk4(x, Math.max(-TMAX, Math.min(TMAX, tau)), h), mode };
+}
 
 const make: Factory = (ctx) => {
   const c2 = create2d(ctx), g = c2.g;

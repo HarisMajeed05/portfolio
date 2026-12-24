@@ -320,7 +320,7 @@ function shop(ctx: Ctx, c: C2D): SimScene {
         const parts = ["header", "claims: role=" + (stage ? role : "?"), "signature"];
         let x = jx;
         parts.forEach((p, i) => {
-          g.font = `500 9.5px "Zalando Sans Variable", monospace`;
+          g.font = `500 9.5px "Familjen Grotesk Variable", monospace`;
           const w = g.measureText(p).width + 14;
           g.fillStyle = rgba(i === 1 ? ctx.col.sigHex : "#f3efe8", i === 1 ? 0.18 : 0.07);
           c.rr(x, jy - 16, w, 20, 5);

@@ -1,52 +1,60 @@
 ---
 import Base from "../../layouts/Base.astro"; import BoxLab from "../../components/BoxLab.astro";
-import { ME, SITE, UPDATED, PROJECTS, type Project } from "../../data"; import { SEO, ALT } from "../../seo"; import { WORK } from "../../work";
+import { ME, SITE, UPDATED, PROJECTS, type Project } from "../../data"; import { SEO, ALT } from "../../seo"; import { WORK } from "../../work"; import { REPOS } from "../../repos"; import { STORY } from "../../stories"; import { NOTES } from "../../notes"; import { KIND, ORDER, TONE } from "../../track";
 export function getStaticPaths() { return PROJECTS.map((p) => ({ params: { slug: p.slug }, props: { p } })); }
-const { p } = Astro.props as { p: Project }; const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/", w = WORK.find((x) => x.slug === p.slug), scene = w?.scene ?? p.gl, lab = p.lab === "hand";
+const { p } = Astro.props as { p: Project }; const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/", w = WORK.find((x) => x.slug === p.slug), scene = w?.scene ?? "cell", ch = STORY[p.slug], still = w ? w.scene : p.slug, note = NOTES.find((n) => n.of === p.slug), tone = w ? TONE[ORDER.indexOf(scene)] : KIND[REPOS.find((r) => r.slug === p.slug)?.kind ?? p.group] ?? TONE[3], lab = p.lab === "hand";
+/** paint in the sun looks paler than the same colour on a page */
+const PAINT: Record<string, string> = { [KIND.vision]: "#de5a04", [KIND.language]: "#cc2208", [KIND.web]: "#a80a1e", [KIND.systems]: "#86093a", [KIND.games]: "#5a0a58" };
 const order = [...WORK.map((x) => PROJECTS.find((q) => q.slug === x.slug)!), ...PROJECTS.filter((q) => !WORK.some((x) => x.slug === q.slug))], next = order[(order.indexOf(p) + 1) % order.length];
 const url = `${SITE}/work/${p.slug}/`, [seoTitle, desc] = SEO[p.slug], image = `og/${p.slug}.jpg`, me = { "@type": "Person", "@id": `${SITE}/#me`, name: ME.name, url: `${SITE}/` };
 const jsonLd = [
-  { "@type": p.repo ? "SoftwareSourceCode" : "CreativeWork", "@id": `${url}#work`, name: p.title, headline: seoTitle, description: p.brief, url, image: `${SITE}/${image}`, inLanguage: "en", dateModified: UPDATED, author: me, creator: { "@id": me["@id"] }, isPartOf: { "@type": "WebSite", "@id": `${SITE}/#site`, name: ME.name, url: `${SITE}/` }, mainEntityOfPage: url, keywords: p.stack.join(", "), ...(p.repo ? { codeRepository: p.repo } : {}) },
+  { "@type": p.repo ? "SoftwareSourceCode" : "CreativeWork", abstract: ch.map((c) => `${c.h}. ${c.p}`).join(" ").slice(0, 900), "@id": `${url}#work`, name: p.title, headline: seoTitle, description: p.brief, url, image: `${SITE}/${image}`, inLanguage: "en", dateModified: UPDATED, author: me, creator: { "@id": me["@id"] }, isPartOf: { "@type": "WebSite", "@id": `${SITE}/#site`, name: ME.name, url: `${SITE}/` }, mainEntityOfPage: url, keywords: p.stack.join(", "), ...(p.repo ? { codeRepository: p.repo } : {}) },
   { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: ME.name, item: `${SITE}/` }, { "@type": "ListItem", position: 2, name: p.title, item: url }] },
 ];
 ---
 
-<Base title={`${seoTitle} | ${ME.name}`} description={desc} jsonLd={jsonLd} image={image} imageAlt={`${p.title}, a project by ${ME.name}`}>
-  {scene && <canvas id="film" aria-hidden="true" data-scene={scene} data-lab={lab ? "1" : undefined}></canvas>}
-  {scene && <div class="marks" aria-hidden="true"></div>}
-  <main id="main" class:list={["case", { "case--sim": !scene, "case--lab": lab }]}>
+<Base title={`${seoTitle} | ${ME.name}`} description={desc} jsonLd={jsonLd} tone={tone} world image={image} imageAlt={`${p.title}, a project by ${ME.name}`}>
+  <canvas id="world" aria-hidden="true" data-room={w ? scene : `cell:${p.slug}`} data-slug={p.slug} data-tone={PAINT[tone] ?? tone} data-looks={JSON.stringify(ch.map((c) => [c.v ?? 0, c.see ? 1 : 0]))}></canvas>
+  <div class="marks" aria-hidden="true"></div>
+  <main id="main" class:list={["case case--world", `case--${scene}`, { "case--lab": lab }]}>
     <section class="case__hero">
-      {w && <img class="stop__still" src={`${root}shots/${w.scene}.webp`} width="1280" height="720" alt={ALT[w.scene]} loading="lazy" />}
+      <picture class="still"><source media="(max-aspect-ratio: 4/5)" srcset={`${root}still/${still}-m.webp`} /><img src={`${root}still/${still}.webp`} width="1600" height="900" alt={w ? ALT[scene] : `The 3D model of ${p.title} on a sunlit concrete plinth`} loading="lazy" /></picture>
       {lab && <div class="case__pad" data-pad tabindex="0" role="application" aria-label="A table you can touch. Move with the pointer or the arrow keys."></div>}
       <div class="case__txt">
-        <a class="link back" href={w ? `${root}#${p.slug}` : `${root}#projects`}>{w ? "Back to the work" : "Back to everything else"}</a>
-        <h1 data-title>{p.title}</h1>
-        <p class="case__lead" data-in>{p.lead}</p>
-        <p class="case__meta" data-in>{p.kind}, {p.when}{p.note && <><br />{p.note}</>}{!scene && <><br />The panel is a simulation of how it works</>}</p>
-        {(p.repo || (w && !lab)) && <p class="go" data-in>{p.repo && <a class="btn btn--full" href={p.repo}>Read the code</a>}{w && !lab && <button class="btn btn--view" type="button" data-full aria-pressed="false">Model view</button>}</p>}
+        <a class="link back" href={w ? `${root}#${p.slug}` : `${root}#projects`}>{w ? "Back to the work" : "Back to all projects"}</a>
+        <h1>{p.title}</h1>
+        <p class="lead">{p.lead}</p>
+        <p class="case__meta">{p.kind}, {p.when}{p.note && <><br />{p.note}</>}{!lab && <span class="case__hint"><br />Drag to look around</span>}</p>
+        <p class="go"><a class="btn btn--full" href="#c1">Read the story</a>{p.repo && <a class="btn" href={p.repo}>Read the code</a>}<button class="btn" type="button" data-see aria-pressed="false">Model view</button></p>
       </div>
       {lab && (
-        <div class="lab" data-in>
-          <p class="lab__n"><b data-index>0</b><span data-state>Clean</span></p><p class="lab__say" data-say aria-live="polite">Rest your pointer on the table. That is a touch.</p>
+        <div class="lab">
+          <p class="lab__n"><b data-index>0</b><span data-state>Clean</span></p><p class="lab__say" data-say aria-live="polite">Put your pointer or finger on the table. That is a touch.</p>
           <div class="lab__alert" data-alert hidden><p data-alert-t>Alert open: the table needs cleaning</p><button type="button" class="link" data-ack>Acknowledge</button></div>
           <div class="lab__bar"><button type="button" class="btn" data-tool="hand" aria-pressed="true">Hand</button><button type="button" class="btn" data-tool="cloth" aria-pressed="false">Cloth</button><button type="button" class="btn" data-auto>Play it for me</button><button type="button" class="btn" data-cam>Use my real hand</button></div>
           <video data-video playsinline muted hidden></video>
         </div>
       )}
-      {!scene && (
-        <div class="sim fr" data-sim={p.scene}><div class="sim__view"><canvas aria-hidden="true"></canvas><div class="sim__labels" aria-hidden="true"></div></div>
-          <div class="sim__foot"><p class="sim__desc" aria-live="polite">{p.stages[0].d}</p><div class="sim__read" aria-hidden="true"></div><div class="sim__act"></div><div class="sim__stages" role="group" aria-label="Steps">{p.stages.map((s, i) => <button type="button" data-stage={i} data-desc={s.d} aria-pressed={i === 0 ? "true" : "false"}>{s.t}</button>)}</div></div></div>
-      )}
     </section>
-    <div class="paper" data-edge>
-      <section class="wrap brief"><p class="big" data-ink>{p.brief}</p><ul data-rise="kids">{p.facts.map((f) => <li>{f}</li>)}</ul></section>
-      {p.proof && <section class="wrap part"><h2 data-head>What I measured</h2><dl class="proof" data-rise="kids">{p.proof.map((x) => <div><dt>{x.k}</dt><dd><b data-count>{x.v}</b><span>{x.how}</span></dd></div>)}</dl></section>}
+    <div class="tale">
+      {ch.map((c, i) => <section class:list={["ch", { "ch--see": c.see }]} id={`c${i + 1}`}><div class="ch__in"><p class="ch__n" data-in>{i + 1} of {ch.length}</p><h2 data-split>{c.h}</h2><p class="ch__p" data-in>{c.p}</p></div></section>)}
+      <nav class="rail" aria-label="Chapters">{ch.map((c, i) => <a href={`#c${i + 1}`}><span>{c.h}</span></a>)}</nav>
+    </div>
+    <div class="paper">
+      <section class="wrap brief"><p class="big" data-in>{p.brief}</p><ul>{p.facts.map((f) => <li data-in>{f}</li>)}</ul></section>
+      {p.proof && <section class="wrap part"><h2 data-split>What I measured</h2><dl class="proof">{p.proof.map((x) => <div data-in><dt>{x.k}</dt><dd><b>{x.v}</b><span>{x.how}</span></dd></div>)}</dl></section>}
       {p.lab === "box" && <BoxLab />}
-      <section class="wrap part"><h2 data-head>How it works</h2><ol class="steps" data-rise="kids">{p.stages.map((s) => <li><h3>{s.t}</h3><p>{s.d}</p></li>)}</ol></section>
-      <section class="wrap part"><h2 data-head>What I did</h2><ul class="did" data-rise="kids">{p.points.map((x) => <li>{x}</li>)}</ul></section>
-      {p.dropped && <section class="wrap part"><h2 data-head>What I tried and dropped</h2><dl class="dropped" data-rise="kids">{p.dropped.map((x) => <div><dt>{x.t}</dt><dd>{x.d}</dd></div>)}</dl></section>}
-      {p.limits && <section class="wrap part"><h2 data-head>Where it stops</h2><ul class="did" data-rise="kids">{p.limits.map((x) => <li>{x}</li>)}</ul></section>}
-      <section class="wrap part"><h2 data-head>Built with</h2><p class="stack" data-rise>{p.stack.map((x) => <span>{x}</span>)}</p></section>
+      {p.scene && p.stages && (
+        <section class="wrap try"><h2 data-split>Try it yourself</h2>
+          <div class="sim" data-sim={p.scene}><div class="sim__view"><canvas aria-hidden="true"></canvas><div class="sim__labels" aria-hidden="true"></div></div>
+            <div class="sim__foot"><p class="sim__desc" aria-live="polite">{p.stages[0].d}</p><div class="sim__read" aria-hidden="true"></div><div class="sim__act"></div><div class="sim__stages" role="group" aria-label="Steps">{p.stages.map((s, i) => <button type="button" data-stage={i} data-desc={s.d} aria-pressed={i === 0 ? "true" : "false"}>{s.t}</button>)}</div></div></div>
+        </section>
+      )}
+      <section class="wrap part"><h2 data-split>The details</h2><ul class="did">{p.points.map((x) => <li data-in>{x}</li>)}</ul></section>
+      {p.dropped && <section class="wrap part"><h2 data-split>What I tried and dropped</h2><dl class="dropped">{p.dropped.map((x) => <div data-in><dt>{x.t}</dt><dd>{x.d}</dd></div>)}</dl></section>}
+      {p.limits && <section class="wrap part"><h2 data-split>Where it stops</h2><ul class="did">{p.limits.map((x) => <li data-in>{x}</li>)}</ul></section>}
+      <section class="wrap part"><h2 data-split>Built with</h2><p class="stack">{p.stack.map((x) => <span>{x}</span>)}</p></section>
+      {note && <section class="wrap part"><h2 data-split>I also wrote a note</h2><p class="did"><a class="link notelink" href={`${root}notes/${note.slug}/`}>{note.title}</a><br />{note.lead}</p></section>}
     </div>
     <a class="next" href={`${root}work/${next.slug}/`}><span>Next project</span><b>{next.title}</b><span>{next.lead}</span></a>
   </main>

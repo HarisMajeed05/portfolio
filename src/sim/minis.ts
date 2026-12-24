@@ -1,6 +1,6 @@
 // One small moving picture for every project on the wheel that has no simulation of its own.
 // They are drawn on a 640 by 400 sheet. t is the time in seconds since the picture came up.
-const D = "#13082a", D2 = "#24104a", P1 = "#3d1670", P2 = "#5c1280", M = "#a81c86", RED = "#cc2454", O = "#ff7a29", S = "#ffb45c", Y = "#ffe6a3", W = "#f6efe6", FONT = '"Zalando Sans Variable", system-ui, sans-serif', TAU = Math.PI * 2;
+const D = "#13082a", D2 = "#24104a", P1 = "#3d1670", P2 = "#5c1280", M = "#a81c86", RED = "#cc2454", O = "#ff7a29", S = "#ffb45c", Y = "#ffe6a3", W = "#f6efe6", FONT = '"Familjen Grotesk Variable", system-ui, sans-serif', TAU = Math.PI * 2;
 const cl = (x: number) => Math.min(1, Math.max(0, x)), lp = (a: number, b: number, k: number) => a + (b - a) * k, io = (x: number) => ((x = cl(x)) < .5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2), at = (t: number, a: number, d = .5) => io((t - a) / d), rnd = (n: number) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 type G = CanvasRenderingContext2D; type Draw = (g: G, t: number) => void;
 const R = (g: G, x: number, y: number, w: number, h: number, c: string, r = 0) => { g.fillStyle = c; g.beginPath(); g.roundRect(x, y, Math.max(0, w), Math.max(0, h), r); g.fill(); };

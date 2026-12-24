@@ -1,8 +1,8 @@
 ---
 import Base from "../layouts/Base.astro"; const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/";
 ---
-<Base title="Page not found | Haris Majeed Raja" description="The page you asked for is not here." noindex>
-  <canvas id="film" aria-hidden="true" data-scene="me"></canvas><div class="marks" aria-hidden="true"></div>
-  <main id="main" class="case lost"><section class="case__hero"><div class="pic" aria-hidden="true"></div><div class="case__txt"><h1 data-title>Page not found</h1><p class="case__lead" data-in>I looked everywhere. The link is old or has a typo.</p><p class="go" data-in><a class="btn btn--full" href={root}>Go home</a><a class="btn" href={`${root}#projects`}>See my projects</a></p></div></section></main>
+<Base title="Page not found | Haris Majeed Raja" description="The page you asked for is not here." noindex world>
+  <canvas id="world" aria-hidden="true" data-room="night"></canvas><div class="marks" aria-hidden="true"></div>
+  <main id="main" class="case case--world case--night"><section class="case__hero"><picture class="still"><source media="(max-aspect-ratio: 4/5)" srcset={`${root}still/night-m.webp`} /><img src={`${root}still/night.webp`} width="1600" height="900" alt="" loading="lazy" /></picture><div class="case__txt"><h1>Page not found</h1><p class="lead">I looked everywhere. The link is old or has a typo.</p><p class="go"><a class="btn btn--full" href={root}>Go home</a><a class="btn" href={`${root}#projects`}>See my projects</a></p></div></section></main>
   <script>import "../scripts/case";</script>
 </Base>

@@ -1,0 +1,18 @@
+---
+import Base from "../layouts/Base.astro"; import { ME, SITE } from "../data"; const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/", url = `${SITE}/detector/`;
+const jsonLd = [{ "@type": "WebApplication", name: "Live touch detector", url, applicationCategory: "MultimediaApplication", operatingSystem: "Any browser", browserRequirements: "Needs a camera or a picture", description: "Finds objects and hands in your camera picture and counts real touches. Everything runs in the browser.", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, author: { "@type": "Person", "@id": `${SITE}/#me`, name: ME.name, url: `${SITE}/` } }, { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: ME.name, item: `${SITE}/` }, { "@type": "ListItem", position: 2, name: "Live detector", item: url }] }];
+---
+<Base title={`Live touch detector in your browser | ${ME.name}`} description="Turn on your camera and touch something on your desk. The detector finds objects and hands and counts real touches. No picture leaves your device." jsonLd={jsonLd} tone="#b3560b">
+  <main id="main" class="case notes">
+    <div class="paper"><section class="wrap det">
+      <div class="det__txt"><a class="link back" href={root}>Back to the start</a><h1 data-split>Now touch something</h1><p class="lead" data-in>The idea behind Hygiene AI, on your own desk. Put a hand on a cup, a phone or a keyboard for one second, and it counts.</p>
+        <p class="go" data-in><button class="btn btn--full" type="button" data-on>Turn on my camera</button><label class="btn">Use a picture<input class="sr" type="file" accept="image/*" data-file /></label></p>
+        <p class="det__say" data-say aria-live="polite">It runs in this browser tab. No picture leaves your device.</p>
+        <dl class="det__list" data-list></dl></div>
+      <div class="det__view" data-view><video playsinline muted></video><canvas></canvas><p data-empty>Your picture appears here</p></div>
+    </section>
+    <section class="wrap part"><h2 data-split>What is going on</h2><ul class="did"><li data-in>EfficientDet-Lite finds everyday objects, and MediaPipe finds up to two hands with 21 points each. Both are small models by Google that run on your device.</li><li data-in>A fingertip inside the box of an object starts a clock. After one second it is a touch. A hand that only passes by does not count.</li><li data-in>One camera cannot see depth, so a hand in front of a cup can look like a hand on it. The real project has the same problem, and time is what helps most there too.</li><li data-in>The models are about 21 MB and are loaded only after you press a button. They come from Google and jsDelivr.</li></ul></section></div>
+    <a class="next" href={`${root}work/hygiene-ai/`}><span>The project behind it</span><b>Hygiene AI</b><span>Ordinary CCTV tells the staff which surface needs cleaning, and notices when it has been cleaned.</span></a>
+  </main>
+  <script>import "../scripts/plain"; import "../scripts/detector";</script>
+</Base>

@@ -22,6 +22,20 @@ export const SEO: Record<string, [string, string]> = {
   "usb-kernel-module": ["Linux USB kernel module in C", "A Linux kernel module that notices when a USB device is plugged in or removed and switches file access by running a user-space script."],
   "search-engine": ["Search engine in C++", "A document search engine in C++ with an inverted index. It answers word, exact sentence, two-word and exclusion queries."],
   "dos-shell-and-games": ["DOS shell, chess and mini Excel in C++", "C++ coursework: a DOS-style shell over an in-memory file tree, a chess game with check, checkmate and undo, and a small spreadsheet with linked cells."],
+  "scratchgpt": ["scratchgpt: a language model from scratch", "A small language model written from scratch in PyTorch: tokenizer, 12 layers with rotary positions and shared heads, training, INT8 and serving."],
+  "persian-bridge": ["Persian Bridge: private chat translation", "An Android bubble that translates Telegram chats between Persian and English. It hides private details first and never presses send."],
+  "mini-jarvis": ["Mini Jarvis: Android voice assistant", "A voice companion for Android in Kotlin with an offline wake word. A language model picks a tool, and the phone asks before it calls anyone."],
+  "ai-voice-note-to-task": ["Voice note to task: a Telegram bot", "A Telegram bot that turns voice notes in English and Urdu into dated tasks. It asks when a date is missing and sends reminders in time."],
+  "self-driving-rl": ["Self-driving with PPO in highway-env", "A reinforcement learning agent learns to drive and overtake in five simulated road scenarios, judged by its crash rate over many episodes."],
+  "object-defect-detection": ["Object defect detection with YOLO11", "One YOLO11 model for good and defective fruit, bottles, parcels and welds, trained on nine public data sets merged into two classes."],
+  "brainbox-ai-chatbot-app": ["BrainBox: AI chat app with React and FastAPI", "A phone style AI chat app on React, FastAPI, MongoDB and a model hosted by Groq, with streaming answers and a prompt for each category."],
+  "hours-planner": ["Hours planner app with React Native", "A phone app that tracks working hours and plans the days that are left in the month. The calculation is plain, tested code, not an AI guess."],
+  "vending-machine-circuit": ["Vending machine circuit in Logisim", "A vending machine built only from logic gates in Logisim: 174 gates, 19 flip-flops, comparators and an arithmetic unit, with buttons and lights."],
+  "solitaire": ["Solitaire in C++ with SFML", "The classic card game in C++ with SFML: card pictures, sound, undo and a separate class with its own rules for every kind of pile."],
+  "board-games": ["Shogi and Gomoku in C++ and Python", "Japanese chess for the console with captures, drops, promotion and undo, and four versions of Gomoku for groups or against the computer."],
+  "snake-game": ["Snake for four players in C++", "Console snake in C++ for one to four players at the same time, with scores, a timer and sound. How the head moves and the rest follows."],
+  "paint-brush": ["Paint program in Python with Tkinter", "A drawing program in Python: lines, shapes, polygons with any number of corners, Bezier curves, fill, and files you can save and open again."],
+  "calculator-c-sharp": ["Scientific calculator in C#", "A Windows Forms calculator in C# with trigonometry, logarithms, roots, powers, factorial and an answer key that keeps the last result."],
 };
 /** what the still picture of a scene shows */
 export const ALT: Record<string, string> = {

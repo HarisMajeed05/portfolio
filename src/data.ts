@@ -62,7 +62,6 @@ export const EXPERIENCE: Job[] = [
   },
   { when: "Jul to Aug 2025", role: "Front-End Intern", org: "Certura", points: ["A responsive portfolio site, a to-do app and a weather dashboard on the OpenWeather API."] },
   { when: "Jun to Aug 2025", role: "Machine Learning Intern", org: "Arch Technologies", points: ["Spam detection, house price regression, digit and iris classifiers with scikit-learn and NLTK."] },
-  { when: "Jun to Sep 2024", role: "Salesforce Admin Intern", org: "Incredibles", points: ["The Salesforce Administrator path on Trailhead: data modeling, reports, dashboards, flows and basic Apex."] },
 ];
 
 export const EDUCATION = {
@@ -80,10 +79,14 @@ export const SKILLS = [
   { group: "Languages", items: ["Python", "C++", "C", "JavaScript", "TypeScript", "Kotlin", "SQL", "Java"] },
 ];
 
+/** My private visitor numbers: the code name of my free GoatCounter account. Empty means nothing is counted.
+    I open the site once with ?me at the end of the address, then my own visits on that device are not counted. */
+export const COUNTER = "harismajeed";
+
 export type Project = {
   slug: string;
   title: string;
-  group: "vision" | "language" | "web" | "systems";
+  group: "vision" | "language" | "web" | "systems" | "games";
   kind: string;
   when: string;
   lead: string;
@@ -99,7 +102,7 @@ export type Project = {
   proof?: { k: string; v: string; how: string }[]; // measured results
   dropped?: { t: string; d: string }[]; // what I tried and why it went
   limits?: string[];
-  stages: { t: string; d: string }[];
+  stages?: { t: string; d: string }[];
 };
 
 export const GROUPS = [
@@ -642,6 +645,123 @@ export const PROJECTS: Project[] = [
       { t: "Chess", d: "Check, checkmate and undo." },
       { t: "Mini Excel", d: "Linked cells with range sum, average and count." },
     ],
+  },
+  {
+    slug: "scratchgpt", title: "scratchgpt", group: "language", kind: "Personal project", when: "Oct 2026",
+    lead: "A 109 million parameter language model and its tokenizer, written from scratch.",
+    brief: "Every part of a small language model, written by hand: the tokenizer, the network, the training steps and the server at the end. It is a project to understand how these models are built, not a finished assistant.",
+    facts: ["108,989,184 parameters in 12 layers", "Rotary positions, SwiGLU and shared key and value heads", "From tokenizer to INT8 serving in one repo"],
+    points: ["Twelve query heads share three key and value heads. Positions are rotary, the small networks are SwiGLU and the normalisation is RMSNorm.", "The training path is complete: tokenizer, data, pretraining, fine-tuning, distillation from Qwen3-0.6B, preference training, evaluation, INT8 and serving.", "It is trained on windows of 1,024 tokens and can read up to 32,768."],
+    limits: ["There are no trained weights in the repo.", "At this size it is for learning, not for answers you rely on."],
+    stack: ["Python", "PyTorch", "RoPE", "SwiGLU", "DPO"], repo: `${GH}/scratchgpt`,
+  },
+  {
+    slug: "persian-bridge", title: "Persian Bridge", group: "language", kind: "Personal project", when: "Nov 2026",
+    lead: "An Android bubble that translates Telegram chats both ways and never presses send.",
+    brief: "A floating bubble that appears only over Telegram and translates between Persian and English. Private details are replaced by placeholders before anything leaves the phone, and the last tap always belongs to the person.",
+    facts: ["Works only over Telegram", "Private mode translates on the phone", "It fills in the text, you press send"],
+    points: ["Six layers look for private details: clean up the text, check digits of cards and IDs, a list of sensitive words, placeholders, a preview and a list that learns.", "Every placeholder must come back exactly once, otherwise the translation is rejected.", "Private mode uses ML Kit on the phone and is the default. Smart mode uses Gemini.", "Keys are stored with AES-256-GCM. Chat text is never stored."],
+    limits: ["It only works over Telegram.", "On-phone translation is more private, but less natural than the large model."],
+    stack: ["Kotlin", "Android", "ML Kit", "Gemini"], repo: `${GH}/persian-bridge`,
+  },
+  {
+    slug: "mini-jarvis", title: "Mini Jarvis", group: "language", kind: "Personal project", when: "Nov 2026",
+    lead: "A voice companion on an Android phone, with a wake word that works offline.",
+    brief: "Say the wake word, then say what you need. The phone listens for the word on its own, a language model picks one tool, and the phone asks before it calls or writes to anyone.",
+    facts: ["Offline wake word with Vosk", "The model picks a tool, the phone runs it", "Calls and messages wait for a yes"],
+    points: ["The wake word runs on the phone with Vosk. Speech and chat use models hosted by Groq.", "The language model never controls the phone directly. It chooses from a fixed list of tools.", "The key is kept in the Android Keystore, and there is a practice mode.", "GitHub Actions builds the APK."],
+    stack: ["Kotlin", "Android", "Vosk", "Whisper", "Groq"], repo: `${GH}/mini-jarvis`,
+  },
+  {
+    slug: "ai-voice-note-to-task", title: "Voice note to task", group: "language", kind: "Personal project", when: "2026",
+    lead: "A Telegram bot that turns a voice note into dated tasks.",
+    brief: "Talk to a Telegram bot the way you talk to a friend. It finds every task in the note, understands the dates, asks when something is missing and reminds you in time.",
+    facts: ["Several tasks from one voice note", "Asks when a date or time is missing", "Urdu and mixed Urdu and English work"],
+    points: ["Deadline and reminder are stored separately, so you can be reminded on Monday about something for Friday.", "Vague times like morning, missing dates and times in the past lead to a question, not to a guess.", "Tasks are kept in SQLite, and the tests run offline without any keys."],
+    stack: ["Python", "Telegram", "Whisper", "Groq", "SQLite"], repo: `${GH}/ai-voice-note-to-task`,
+  },
+  {
+    slug: "self-driving-rl", title: "Self-driving RL", group: "systems", kind: "Reinforcement learning", when: "2026",
+    lead: "A PPO agent that learns to drive and overtake in highway-env.",
+    brief: "A small agent learns to drive in a simulator: keep the speed, change lanes, do not crash. It is judged by its crash rate over many episodes, not by one good drive.",
+    facts: ["Five road scenarios", "Reads positions and speeds, not pixels", "Crash rate over many episodes"],
+    points: ["The agent sees the nearest cars as numbers, which is much easier to learn from than pictures.", "It chooses between a few simple actions, and PPO learns which one pays off.", "Highway, merge, roundabout, intersection and racetrack are all trained with the same script."],
+    limits: ["This is a simulation. It says nothing about real streets."],
+    stack: ["Python", "Stable-Baselines3", "PPO", "highway-env"], repo: `${GH}/self-driving-rl`,
+  },
+  {
+    slug: "object-defect-detection", title: "Object defect detection", group: "vision", kind: "Personal project", when: "2026",
+    lead: "One YOLO11 model that tells good fruit, bottles, parcels and welds from bad ones.",
+    brief: "Nine public data sets about very different products, merged into one question: is this good, or does it have a defect? One YOLO11 model learns all of them together.",
+    facts: ["Nine data sets merged into one", "Two classes: good and defect", "Training can stop and resume"],
+    points: ["The nine sets hold between 77 and 684 pictures each: fruit, bottles, parcels, glass, aluminium and welds.", "All labels are translated into good or defect, and the translation is printed before training starts.", "Snapshots are saved, so a stopped run can go on later."],
+    limits: ["One model for many products is a starting point. A real line needs its own pictures."],
+    stack: ["Python", "YOLO11", "Roboflow data"], repo: `${GH}/Object-Defect-Detection`,
+  },
+  {
+    slug: "brainbox-ai-chatbot-app", title: "BrainBox AI chatbot", group: "web", kind: "Full stack", when: "2026",
+    lead: "A phone style chat app on React, FastAPI and a model hosted by Groq.",
+    brief: "An AI assistant that looks like a phone app and runs in the browser. Ready questions in four categories start a chat, and the answer appears while it is being written.",
+    facts: ["Answers appear word by word", "Its own instructions for every category", "Login, saved chats and a phone frame"],
+    points: ["React shows the phone, FastAPI handles login and chat, MongoDB keeps the history.", "Every category has its own system prompt.", "The cards and payments are sample data. There is no real payment."],
+    limits: ["It is a web page in a phone frame, not a native app.", "It does not search your own documents."],
+    stack: ["React", "FastAPI", "MongoDB", "Groq"], repo: `${GH}/brainbox-ai-chatbot-app`,
+  },
+  {
+    slug: "hours-planner", title: "Hours planner", group: "web", kind: "Personal project", when: "Nov 2026",
+    lead: "A phone app that keeps my working hours and plans the days that are left.",
+    brief: "Check in, check out, and the app always knows how many hours are left this month. When a day turns out shorter or longer, it plans the remaining days again.",
+    facts: ["Plans the rest of the month every day", "Five kinds of days, from office to holiday", "The calculation is plain, tested code"],
+    points: ["Office, home, half day, leave and holiday count differently.", "No day is planned longer than twelve hours, or with a start before half past seven.", "It can notice arriving at and leaving the office, and every automatic entry can be undone.", "A language model may suggest and explain. It never does the arithmetic."],
+    stack: ["React Native", "Expo", "Groq"], repo: `${GH}/hours-planner`,
+  },
+  {
+    slug: "vending-machine-circuit", title: "Vending machine circuit", group: "systems", kind: "Coursework", when: "2024",
+    lead: "A vending machine made only of logic gates, in Logisim.",
+    brief: "Buttons, lights, memory and arithmetic, without a single line of software. The whole vending machine is one digital circuit that you can open and press.",
+    facts: ["174 gates and 19 flip-flops", "9 buttons and 13 lights", "One file, opens in Logisim"],
+    points: ["67 AND, 39 NOT, 36 XOR and 32 OR gates.", "Comparators, adders and an arithmetic unit handle the numbers.", "Flip-flops, a counter and a clock keep the state."],
+    stack: ["Logisim-evolution", "Digital logic"], repo: `${GH}/Vending-Machine-Logism`,
+  },
+  {
+    slug: "solitaire", title: "Solitaire", group: "games", kind: "Pair project", when: "Oct 2023",
+    lead: "The card game in C++, with real card pictures, sound and undo.",
+    brief: "Solitaire written in C++ with SFML by two students. Each kind of pile is its own class with its own rules, and the last move can be taken back.",
+    facts: ["Card pictures and sound", "A class for every kind of pile", "Undo"],
+    points: ["Stock, waste, foundation and tableau are separate classes that decide which card they accept.", "Cards are dragged with the mouse, and there is an undo button."],
+    stack: ["C++", "SFML"], repo: `${GH}/Bscs22017-Bscs22131-Solitaire-Game`,
+  },
+  {
+    slug: "board-games", title: "Shogi and Gomoku", group: "games", kind: "Coursework", when: "2024",
+    lead: "Japanese chess with captured pieces, and five in a row in four versions.",
+    brief: "Two old board games for the console. Shogi with captures, drops, promotion and undo, and Gomoku in C++ and Python, for several people or against the computer.",
+    facts: ["Shogi in about 1,700 lines of C++", "Captured pieces can return to the board", "Gomoku on a board of any size"],
+    points: ["Shogi knows drops, promotion, undo and saved games.", "The Gomoku computer checks its own lines first, then the lines of the other player.", "The four Gomoku versions are between 200 and 255 lines each."],
+    stack: ["C++", "Python"], repo: `${GH}/Shogi-Game`,
+  },
+  {
+    slug: "snake-game", title: "Snake", group: "games", kind: "Coursework", when: "2024",
+    lead: "Console snake for one to four players, with sound.",
+    brief: "The classic snake in a plain console window. One to four people play at the same time on one keyboard, with scores, a timer and sound.",
+    facts: ["One to four players at once", "Score, timer and sound", "981 lines of C++"],
+    points: ["Each player has their own keys, snake and score.", "Everything is drawn with characters in the Windows console."],
+    stack: ["C++", "Windows console"], repo: `${GH}/Snake-game`,
+  },
+  {
+    slug: "paint-brush", title: "Paint", group: "games", kind: "Coursework", when: "2024",
+    lead: "A drawing program in Python, from circles to Bezier curves.",
+    brief: "A small paint program with Tkinter: lines, shapes, polygons with any number of corners, curves, fill, and files you can save and open again.",
+    facts: ["Polygons with any number of corners", "Bezier curves", "Save and open"],
+    points: ["All shapes are calculated from a centre, a radius and an angle.", "While you pull, the old shape is removed and the new one drawn."],
+    stack: ["Python", "Tkinter"], repo: `${GH}/Paint-Brush`,
+  },
+  {
+    slug: "calculator-c-sharp", title: "Scientific calculator", group: "games", kind: "Coursework", when: "2024",
+    lead: "A Windows calculator in C#, with trigonometry, powers and factorial.",
+    brief: "A small desktop calculator for Windows. The basic operations, sine, cosine and tangent, logarithms, roots, powers, factorial and the last result.",
+    facts: ["Trigonometry and logarithms", "Powers, roots and factorial", "Ans keeps the last result"],
+    points: ["One window, one class and about 330 lines of C#.", "Angles are in radians, like in the C# functions behind it."],
+    stack: ["C#", "Windows Forms"], repo: `${GH}/Calculator-C-Sharp`,
   },
 ];
 

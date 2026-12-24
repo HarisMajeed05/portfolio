@@ -1,24 +1,24 @@
 ---
-import "@fontsource-variable/zalando-sans/wdth.css";
+import "@fontsource-variable/familjen-grotesk";
 import "../styles/global.css";
-import font from "@fontsource-variable/zalando-sans/files/zalando-sans-latin-wdth-normal.woff2?url";
+import font from "@fontsource-variable/familjen-grotesk/files/familjen-grotesk-latin-wght-normal.woff2?url";
 import { ME, SITE, UPDATED } from "../data";
-interface Props { title: string; description: string; jsonLd?: object[]; home?: boolean; noindex?: boolean; image?: string; imageAlt?: string }
-const { title, description, jsonLd = [], home = false, noindex = false, image = "og.jpg", imageAlt = "Haris Majeed Raja in deep teal, with the face in colour inside a detection box" } = Astro.props;
-const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/", canonical = new URL(Astro.url.pathname, Astro.site).href, og = `${SITE}/${image}`, to = (id: string) => (home ? `#${id}` : `${root}#${id}`);
-const NAV = [["Work", "work"], ["Everything else", "projects"], ["About", "about"], ["Contact", "contact"]];
+interface Props { title: string; description: string; jsonLd?: object[]; home?: boolean; noindex?: boolean; image?: string; imageAlt?: string; tone?: string; world?: boolean }
+const { title, description, jsonLd = [], home = false, noindex = false, tone, world = home, image = "og.jpg", imageAlt = "The name Haris Majeed Raja in large concrete letters on a sunlit wall, with an ochre figure walking past" } = Astro.props;
+const root = import.meta.env.BASE_URL.replace(/\/$/, "") + "/", canonical = new URL(Astro.url.pathname, Astro.site).href, og = `${SITE}/${image}`, to = (id: string) => (id.endsWith("/") ? root + id : home ? `#${id}` : `${root}#${id}`), letters = ["HARIS", "MAJEED", "RAJA"];
+const NAV = [["Work", "hygiene-ai"], ["Projects", "projects"], ["Notes", "notes/"], ["About", "about"], ["Contact", "contact"]];
 ---
 
 <!doctype html>
-<html lang="en" class:list={[{ home }]}>
+<html lang="en" class:list={[{ home, world }]} style={tone && `--mark:${tone}`}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="author" content={ME.name} />
-    <meta name="theme-color" content="#04181c" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#cbc3b8" />
+    <meta name="color-scheme" content="light" />
     <meta name="robots" content={noindex ? "noindex" : "index, follow, max-image-preview:large, max-snippet:-1"} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={`${root}favicon.svg`} />
@@ -46,9 +46,11 @@ const NAV = [["Work", "work"], ["Everything else", "projects"], ["About", "about
     {home && <><meta property="profile:first_name" content="Haris" /><meta property="profile:last_name" content="Majeed Raja" /></>}
     {jsonLd.length > 0 && <script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": jsonLd }).replace(/</g, "\\u003c")} />}
     <script is:inline>
-      (function () { var h = document.documentElement; h.classList.add("js"); if (matchMedia("(prefers-reduced-motion: reduce)").matches) h.classList.add("calm"); try { if (sessionStorage.getItem("cover")) { sessionStorage.removeItem("cover"); h.classList.add("cover"); }
-        /* after a refresh further down, or with a link to a section, the intro text would show for a moment in the wrong place */
-        if (h.classList.contains("home")) { var n = performance.getEntriesByType("navigation")[0]; if (location.hash.length > 1 || (n && n.type !== "navigate" && +sessionStorage.getItem("deep"))) h.classList.add("back"); addEventListener("pagehide", function () { try { sessionStorage.setItem("deep", scrollY > innerHeight * .4 ? "1" : "0"); } catch (e) {} }); } } catch (e) {} })();
+      /* live: the rooms are drawn in 3D. Without a graphics chip, with reduced motion or in a very tall window the page shows still pictures */
+      (function () { var h = document.documentElement, g; h.classList.add("js"); try { g = !matchMedia("(prefers-reduced-motion: reduce)").matches && innerHeight < 2600 && document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true }); if (g) { var x = g.getExtension("WEBGL_debug_renderer_info"); if (x && /swiftshader|llvmpipe|basic render/i.test(g.getParameter(x.UNMASKED_RENDERER_WEBGL)) && !/[?&]force/.test(location.search)) g = null; } } catch (e) {} h.classList.add(g ? "live" : "calm");
+        try { if (sessionStorage.getItem("cover")) { sessionStorage.removeItem("cover"); h.classList.add("cover"); } else if (g && h.classList.contains("world")) { h.classList.add("loading"); setTimeout(function () { h.classList.remove("loading"); }, 12000); }
+        /* after a refresh further down, or with a link to a section, the first room would show for a moment in the wrong place */
+        if (g && h.classList.contains("home")) { var n = performance.getEntriesByType("navigation")[0]; if (location.hash.length > 1 || (n && n.type !== "navigate" && +sessionStorage.getItem("deep"))) h.classList.add("back"); addEventListener("pagehide", function () { try { sessionStorage.setItem("deep", scrollY > innerHeight * .4 ? "1" : "0"); } catch (e) {} }); } } catch (e) {} })();
     </script>
   </head>
   <body>
@@ -59,8 +61,11 @@ const NAV = [["Work", "work"], ["Everything else", "projects"], ["About", "about
       <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     </header>
     <nav class="menu" id="menu" aria-label="Menu" hidden>{NAV.map(([t, id]) => <a href={to(id)}>{t}</a>)}<a href={`${root}resumes/Haris-Majeed-Raja-General.pdf`}>Résumé</a></nav>
+    <div class="slabs" aria-hidden="true"></div>
+    {world && <div class="load" aria-hidden="true"><p class="load__name">{letters.map((w) => <span>{[...w].map((c) => <i>{c}</i>)}</span>)}</p><div class="load__box"><b></b></div><p class="load__foot"><span class="load__what"></span><b class="load__n">0</b></p></div>}
     <slot />
     <script>
+      import "../scripts/count";
       const b = document.querySelector<HTMLButtonElement>(".top__menu")!, m = document.querySelector<HTMLElement>(".menu")!;
       const set = (on: boolean) => { b.setAttribute("aria-expanded", String(on)); b.textContent = on ? "Close" : "Menu"; m.hidden = !on; document.documentElement.classList.toggle("menu-on", on); };
       b.addEventListener("click", () => set(m.hidden)); m.addEventListener("click", (e) => (e.target as HTMLElement).closest("a") && set(false));

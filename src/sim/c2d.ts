@@ -2,7 +2,7 @@
 import type { Ctx } from "./mount";
 
 export const CODE = "ui-monospace, Consolas, monospace";
-export const MONO = '"Zalando Sans Variable", system-ui, sans-serif';
+export const MONO = '"Familjen Grotesk Variable", system-ui, sans-serif';
 export const SANS = MONO;
 export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
