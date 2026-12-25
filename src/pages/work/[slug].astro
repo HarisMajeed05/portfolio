@@ -25,7 +25,7 @@ const jsonLd = [
         <h1>{p.title}</h1>
         <p class="lead">{p.lead}</p>
         <p class="case__meta">{p.kind}, {p.when}{p.note && <><br />{p.note}</>}{!lab && <span class="case__hint"><br />Drag to look around</span>}</p>
-        <p class="go"><a class="btn btn--full" href="#c1">Read the story</a>{p.repo && <a class="btn" href={p.repo}>Read the code</a>}<button class="btn" type="button" data-see aria-pressed="false">Model view</button></p>
+        <p class="go"><a class="btn btn--full" href="#c1">Read the story</a>{p.repo && <a class="btn" href={p.repo} target="_blank" rel="noopener">Read the code<span class="sr"> (opens in a new tab)</span></a>}<button class="btn" type="button" data-see aria-pressed="false">Model view</button></p>
       </div>
       {lab && (
         <div class="lab">

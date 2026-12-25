@@ -30,7 +30,7 @@ const jsonLd = [
           <h1 class="sr">Haris Majeed Raja, computer vision engineer</h1>
           <p class="huge">I teach cameras what to look for.</p>
           <p class="lead">Computer vision engineer at Orzeh Technologies and MLBench, in Lahore.</p>
-          <p class="go"><a class="btn btn--full" href="#hygiene-ai">See the work</a><button class="btn" type="button" data-tour>Take the one minute tour</button><a class="btn" href={cv}>Résumé</a></p>
+          <p class="go"><a class="btn btn--full" href="#hygiene-ai">See the work</a><button class="btn" type="button" data-tour>Take the one minute tour</button><a class="btn" href={cv} target="_blank" rel="noopener">Résumé<span class="sr"> (opens in a new tab)</span></a></p>
         </div>
       </section>
       <section class="room room--me" id="me" data-room="me" aria-label="What I like">
@@ -82,12 +82,12 @@ const jsonLd = [
           <h2 class="huge" data-split>What should your camera notice?</h2>
           <p class="lead" data-in>I'm open to computer vision roles, client projects and graduate research.</p>
           <p class="mail" data-in><a href={`mailto:${ME.email}`}>{ME.email}</a></p>
-          <p class="go" data-in><button class="btn btn--full" type="button" data-copy={ME.email}>Copy my email</button><a class="btn" href={ME.github}>GitHub</a><a class="btn" href={ME.linkedin}>LinkedIn</a></p>
+          <p class="go" data-in><button class="btn btn--full" type="button" data-copy={ME.email}>Copy my email</button><a class="btn" href={ME.github} target="_blank" rel="noopener">GitHub<span class="sr"> (opens in a new tab)</span></a><a class="btn" href={ME.linkedin} target="_blank" rel="noopener">LinkedIn<span class="sr"> (opens in a new tab)</span></a></p>
         </div>
         <div class="foot">
           <p>More: <a class="link" href={`${root}notes/`}>Technical notes</a>, <a class="link" href={`${root}detector/`}>Live detector for your desk</a></p>
-          <p>Résumés: {RESUMES.map((r, i) => <>{i > 0 && ", "}<a class="link" href={`${root}resumes/${r.file}`}>{r.label}</a></>)}</p>
-          <p>Movements recorded by <a class="link" href="https://accad.osu.edu/research/motion-lab/system-data">ACCAD, The Ohio State University</a> (<a class="link" href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, edited) and <a class="link" href="https://github.com/una-dinosauria/cmu-mocap">CMU</a></p>
+          <p>Résumés: {RESUMES.map((r, i) => <>{i > 0 && ", "}<a class="link" href={`${root}resumes/${r.file}`} target="_blank" rel="noopener">{r.label}<span class="sr"> (opens in a new tab)</span></a></>)}</p>
+          <p>Movements recorded by <a class="link" href="https://accad.osu.edu/research/motion-lab/system-data" target="_blank" rel="noopener">ACCAD, The Ohio State University<span class="sr"> (opens in a new tab)</span></a> (<a class="link" href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0<span class="sr"> (opens in a new tab)</span></a>, edited) and <a class="link" href="https://github.com/una-dinosauria/cmu-mocap" target="_blank" rel="noopener">CMU<span class="sr"> (opens in a new tab)</span></a></p>
           {COUNTER && <p>I count visits without cookies and without names.</p>}
         </div>
       </div>

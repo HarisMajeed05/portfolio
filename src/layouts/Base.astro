@@ -57,10 +57,10 @@ const NAV = [["Work", "hygiene-ai"], ["Projects", "projects"], ["Notes", "notes/
     <a class="skip" href="#main">Skip to content</a>
     <header class="top">
       <a class="top__name" href={home ? "#top" : root}>{ME.name}</a>
-      <nav class="top__nav" aria-label="Main">{NAV.map(([t, id]) => <a href={to(id)}>{t}</a>)}<a class="top__cv" href={`${root}resumes/Haris-Majeed-Raja-General.pdf`}>Résumé</a></nav>
+      <nav class="top__nav" aria-label="Main">{NAV.map(([t, id]) => <a href={to(id)}>{t}</a>)}<a class="top__cv" href={`${root}resumes/Haris-Majeed-Raja-General.pdf`} target="_blank" rel="noopener">Résumé<span class="sr"> (opens in a new tab)</span></a></nav>
       <button class="top__menu" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
     </header>
-    <nav class="menu" id="menu" aria-label="Menu" hidden>{NAV.map(([t, id]) => <a href={to(id)}>{t}</a>)}<a href={`${root}resumes/Haris-Majeed-Raja-General.pdf`}>Résumé</a></nav>
+    <nav class="menu" id="menu" aria-label="Menu" hidden>{NAV.map(([t, id]) => <a href={to(id)}>{t}</a>)}<a href={`${root}resumes/Haris-Majeed-Raja-General.pdf`} target="_blank" rel="noopener">Résumé<span class="sr"> (opens in a new tab)</span></a></nav>
     <div class="slabs" aria-hidden="true"></div>
     {world && <div class="load" aria-hidden="true"><p class="load__name">{letters.map((w) => <span>{[...w].map((c) => <i>{c}</i>)}</span>)}</p><div class="load__box"><b></b></div><p class="load__foot"><span class="load__what"></span><b class="load__n">0</b></p></div>}
     <slot />
